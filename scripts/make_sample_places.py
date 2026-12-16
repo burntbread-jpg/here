@@ -64,6 +64,12 @@ courses = [
     {"id": "c3", "title": "샘플 코스 다", "author": "편집자 A", "date": "2026-10-03"},
     {"id": "c4", "title": "샘플 코스 라", "author": "편집자 C", "date": "2026-09-20"},
 ]
+# 분류마다 1곳(맛 쉼 멋 책 길 잠 흥 몸 삶)과 코스 1개만 남긴다.
+# 주의: 다시 실행하면 sample-places.json에 직접 적은 내용이 지워진다.
+KEEP = ["c3-3", "c3-1", "p017", "c3-0", "p010", "p128", "c3-2", "p012", "p013"]
+by_id = {p["id"]: p for p in places}
+places = [by_id[i] for i in KEEP]
+courses = [c for c in courses if c["id"] == "c3"]
 out = root / "src/data/sample-places.json"
-out.write_text(json.dumps({"_note": "시안용 샘플. 실제 장소 아님.", "places": places, "courses": courses}, ensure_ascii=False, indent=0))
+out.write_text(json.dumps({"_note": "시안용 샘플. 실제 장소 아님.", "places": places, "courses": courses}, ensure_ascii=False, indent=1) + "\n")
 print(len(places), "places")
