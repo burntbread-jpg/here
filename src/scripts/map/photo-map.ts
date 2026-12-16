@@ -37,7 +37,7 @@ export async function initPhotoMap(container: HTMLElement) {
   map.on('resize', () => { if (!touched) fitAll(0); });
 
   const byId = new Map(PLACES.map((p) => [p.id, p]));
-  const index = new Supercluster<{ id: string }>({ radius: isMobile ? 36 : 40, maxZoom: 15 });
+  const index = new Supercluster<{ id: string }>({ radius: isMobile ? 36 : 48, maxZoom: 14 });
   index.load(PLACES.map((p) => ({ type: 'Feature', properties: { id: p.id }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } })));
 
   const card = (p: Place) => `<span class="pm-card">${p.thumb
@@ -50,7 +50,8 @@ export async function initPhotoMap(container: HTMLElement) {
   function render() {
     markers.splice(0).forEach((m) => m.remove());
     const b = map.getBounds();
-    const found = index.getClusters([b.getWest() - 0.5, b.getSouth() - 0.5, b.getEast() + 0.5, b.getNorth() + 0.5], Math.round(map.getZoom()));
+    const found = index.getClusters([b.getWest() - 0.5, b.getSouth() - 0.5, b.getEast() + 0.5, b.getNorth() + 0.5], Math.floor(map.getZoom()))
+      .sort((x, y) => ((x.properties as any).point_count ?? 1) - ((y.properties as any).point_count ?? 1)); // 큰 묶음이 맨 앞에 오게
     for (const c of found) {
       const props = c.properties as any;
       const at = c.geometry.coordinates as [number, number];

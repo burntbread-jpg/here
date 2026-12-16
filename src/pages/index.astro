@@ -59,7 +59,7 @@ const { places, courses, source } = await getData();
   #photo-map .maplibregl-ctrl-group { display: none; } /* 확대·축소는 소개 칸 아래 줄에 있다 */
 
   /* 사진 표식. position 은 지도 라이브러리(.maplibregl-marker: absolute)에 맡긴다. 여기서 바꾸면 자리가 어긋난다 */
-  .pm { --s: 46px; --step: 18px; display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+  .pm { --s: 40px; --step: 15px; display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
   .pm-fan { display: flex; padding-bottom: 8px; transition: transform 220ms var(--ease-out); }
   .pm-card { flex: none; width: var(--s); height: var(--s); border: 3px solid #fff; background: #fff; box-shadow: 0 2px 8px rgb(30 32 26 / .18); }
   .pm-card + .pm-card { margin-left: calc(var(--step) - var(--s)); }
@@ -70,7 +70,7 @@ const { places, courses, source } = await getData();
   @media (hover: hover) { .pm:hover { z-index: 5; } .pm:hover .pm-fan { transform: translateY(-4px); } }
   .pm:active .pm-fan { transform: scale(.97); }
   .pm:focus-visible { z-index: 5; }
-  @media (max-width: 767.98px) { .pm { --s: 36px; --step: 13px; } .pm-card { border-width: 2px; } }
+  @media (max-width: 767.98px) { .pm { --s: 32px; --step: 11px; } .pm-card { border-width: 2px; } }
 </style>
 <script>
   import { initPhotoMap } from '../scripts/map/photo-map';
