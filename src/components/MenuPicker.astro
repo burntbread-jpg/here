@@ -26,7 +26,7 @@ const menu = food.menu.toSorted((a, b) => (b.good + b.bad ? score(b) : 0) - (a.g
         {menu.map((m) => (
           <tr class="border-t border-[var(--color-linen)] align-top">
             <td class="py-2.5 pr-3">{m.name}{m.note && <span class="block text-[12.5px] text-[var(--color-caption)]">{m.note}</span>}</td>
-            <td class="num whitespace-nowrap py-2.5 text-right">{m.price != null ? m.price.toLocaleString('ko-KR') : '확인 전'}</td>
+            <td class="num whitespace-nowrap py-2.5 text-right">{m.price != null ? m.price.toLocaleString('ko-KR') : ''}</td>
             <td class="num py-2.5 text-right">{m.good}</td><td class="num py-2.5 text-right">{m.bad}</td>
           </tr>
         ))}

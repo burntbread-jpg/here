@@ -9,9 +9,9 @@ export interface MenuItem { name: string; price: number | null; good: number; ba
 export interface Food {
   checked: string;                                  // 확인한 날 YYYY-MM-DD
   phone?: string;
-  ratings: { label: string; score: number | null; count: number | null; url: string }[];  // 5점 만점, 모르면 null
+  ratings: { label: string; score: number | null; count: number | null; none?: boolean; url: string }[];  // 5점 만점, 모르면 null. none: 그 지도가 별점을 보여 주지 않음
   booking: { label: string; status: 'yes' | 'listed' | 'no' | 'unknown'; note?: string; url?: string }[]; // listed: 앱에 있지만 앱 예약은 안 됨
-  awards: { kind: 'blueribbon' | 'michelin'; label: string; note: string }[];             // 없으면 빈 배열
+  awards: { kind: 'blueribbon' | 'michelin'; count?: number; label: string; note: string }[];             // 없으면 빈 배열
   unit: string;                                     // 세는 말(개, 인분)
   menu: MenuItem[];
   basis: string;                                    // 집계 근거
