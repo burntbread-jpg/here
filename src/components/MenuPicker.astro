@@ -4,6 +4,7 @@ import type { Food } from '../lib/data';
 import { score } from '../lib/menu-pick';
 interface Props { food: Food }
 const { food } = Astro.props;
+const shared = food.menu.some((m) => m.share);
 const menu = food.menu.toSorted((a, b) => (b.good + b.bad ? score(b) : 0) - (a.good + a.bad ? score(a) : 0));
 ---
 <section id="menu-picker" class="mt-14" data-menu={JSON.stringify(food.menu)} data-unit={food.unit}>
@@ -13,7 +14,9 @@ const menu = food.menu.toSorted((a, b) => (b.good + b.bad ? score(b) : 0) - (a.g
   <form class="mt-6 grid grid-cols-2 gap-x-5 gap-y-5 sm:grid-cols-[2fr_1fr_1.4fr]">
     <label class="pf col-span-2 sm:col-span-1"><span>전체 예산(원)</span><input name="budget" type="number" inputmode="numeric" min="0" max="1000000" step="1000" value="30000" class="num" /></label>
     <label class="pf"><span>인원(명)</span><input name="people" type="number" inputmode="numeric" min="1" max="20" step="1" value="2" class="num" /></label>
-    <label class="pf"><span>양</span><select name="per"><option value="1">1인 1{food.unit}</option><option value="2">1인 2{food.unit}</option></select></label>
+    <label class="pf"><span>양</span><select name="per">{shared
+      ? <><option value="3">요리 3명당 1개</option><option value="2">요리 2명당 1개</option></>
+      : <><option value="1">1인 1{food.unit}</option><option value="2">1인 2{food.unit}</option></>}</select></label>
   </form>
 
   <div id="pick-result" class="mt-6 border-t border-[var(--color-ink)]" aria-live="polite"></div>
@@ -42,7 +45,7 @@ const menu = food.menu.toSorted((a, b) => (b.good + b.bad ? score(b) : 0) - (a.g
   .pf input:focus-visible, .pf select:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 </style>
 <script>
-  import { pickMenu, candidates } from '../lib/menu-pick';
+  import { planMenu, candidates } from '../lib/menu-pick';
   const root = document.getElementById('menu-picker');
   if (root) {
     const menu = JSON.parse(root.dataset.menu!), unit = root.dataset.unit!;
@@ -53,27 +56,36 @@ const menu = food.menu.toSorted((a, b) => (b.good + b.bad ? score(b) : 0) - (a.g
       const f = new FormData(form);
       const budget = Math.min(1_000_000, Math.max(0, Math.floor(Number(f.get('budget')) || 0)));
       const people = Math.min(20, Math.max(1, Math.floor(Number(f.get('people')) || 1)));
-      const r = pickMenu(menu, budget, people, Number(f.get('per')) || 1);
+      const r = planMenu(menu, budget, people, Number(f.get('per')) || 1);
+      const more = r.unpriced.length ? el('p', 'mt-2 pb-1 text-[13px] leading-relaxed text-[var(--color-caption)]', `가격을 몰라 합계에서 뺀 평 좋은 메뉴: ${r.unpriced.slice(0, 5).map((m) => m.name).join(', ')}`) : '';
       out.replaceChildren();
-      if (!r.pieces) {
+      if (!r.picks.length) {
         const prices = candidates(menu).map((m) => m.price!);
-        out.append(el('p', 'py-5 text-[15px]', prices.length ? `이 예산으로는 고를 수 있는 추천 메뉴가 없어요. ${won(Math.min(...prices))}부터 가능해요.` : '아직 추천할 만큼 모은 리뷰가 없어요.'));
+        out.append(el('p', 'py-5 text-[15px]', prices.length ? `이 예산으로는 고를 수 있는 추천 메뉴가 없어요. ${won(Math.min(...prices))}부터 가능해요.` : '아직 추천할 만큼 모은 리뷰가 없어요.'), more);
         return;
       }
       const ul = el('ul', '');
       for (const { item, count } of r.picks) {
         const li = el('li', 'grid grid-cols-[1fr_auto] gap-x-4 border-b border-[var(--color-linen)] py-3.5');
         const left = el('div', 'min-w-0');
-        left.append(el('p', 'text-[17px] font-semibold', `${item.name} ${count}${unit}`));
+        left.append(el('p', 'text-[17px] font-semibold', `${item.name} ${count}${item.share ? '개' : unit}`));
         left.append(el('p', 'mt-0.5 text-[13px] text-[var(--color-caption)]', `리뷰 ${item.good + item.bad}건 중 ${item.good}건이 좋다고 했어요${item.note ? ` · ${item.note}` : ''}`));
         li.append(left, el('p', 'num text-[15px]', won(item.price! * count)));
         ul.append(li);
       }
       const sum = el('p', 'flex items-baseline justify-between py-4 text-[15px]');
       sum.append(el('span', '', `합계 · 1인 ${won(Math.round(r.total / people))}`), el('strong', 'num text-[22px] font-semibold', won(r.total)));
-      out.append(ul, sum, el('p', 'text-[13px] text-[var(--color-caption)]', r.pieces < r.target
-        ? `예산 안에서는 ${r.target}${unit} 중 ${r.pieces}${unit}까지 고를 수 있어요. 나눠 드시거나 예산을 늘려 보세요.`
-        : `예산에서 ${won(budget - r.total)} 남아요.`));
+      // 모자란 쪽을 먼저 알린다. 가격을 아는 식사가 하나도 없으면 식사는 모자라다고 하지 않는다.
+      const d = r.dishes, m = r.meals;
+      const dishPrices = candidates(menu).filter((x) => x.share).map((x) => x.price!);
+      const lack = d && d.pieces < d.target && budget - r.total >= Math.min(...dishPrices) ? d.target - d.pieces : 0; // 예산은 남는데 고를 요리가 모자란 수
+      const short = [
+        d && d.pieces < d.target && !lack ? `요리 ${d.target}개 중 ${d.pieces}개` : '',
+        m.pieces < m.target && (!d || candidates(menu.filter((x: { share?: boolean }) => !x.share)).length) ? `${d ? '식사 ' : ''}${m.target}${unit} 중 ${m.pieces}${unit}` : '',
+      ].filter(Boolean).join(', ');
+      out.append(ul, sum, el('p', 'text-[13px] text-[var(--color-caption)]', short
+        ? `예산 안에서는 ${short}까지 고를 수 있어요. 나눠 드시거나 예산을 늘려 보세요.`
+        : `예산에서 ${won(budget - r.total)} 남아요.${lack ? ` 요리를 ${lack}개 더 시키면 알맞아요.` : ''}`), more);
     };
     form.addEventListener('input', draw);
     form.addEventListener('submit', (e) => { e.preventDefault(); draw(); });

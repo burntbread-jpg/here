@@ -4,8 +4,8 @@
 import sample from '../data/sample-places.json';
 import type { CategoryId } from '../data/categories';
 
-/** '맛' 장소에만 붙는 정보. 사람이 확인해 적은 값이며 자동으로 갱신되지 않는다. docs/DATA.md */
-export interface MenuItem { name: string; price: number | null; good: number; bad: number; note?: string }
+/** 음식을 파는 장소(맛, 디저트 가게 같은 쉼)에 붙는 정보. 사람이 확인해 적은 값이며 자동으로 갱신되지 않는다. docs/DATA.md */
+export interface MenuItem { name: string; price: number | null; good: number; bad: number; note?: string; share?: boolean } // share: 여럿이 나눠 먹는 요리
 export interface MapRating { label: string; score: number | null; count: number | null; none?: boolean; url: string } // 5점 만점, 모르면 null. none: 그 지도가 별점을 보여 주지 않음
 export interface Food {
   checked: string;                                  // 확인한 날 YYYY-MM-DD
