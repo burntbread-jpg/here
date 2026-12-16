@@ -4,6 +4,8 @@ import Base from '../../layouts/Base.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import CatChip from '../../components/CatChip.astro';
 import PlaceRow from '../../components/PlaceRow.astro';
+import FoodFacts from '../../components/FoodFacts.astro';
+import MenuPicker from '../../components/MenuPicker.astro';
 import { CAT, ATTRIBUTE_TAGS } from '../../data/categories';
 import { getData, type Place } from '../../lib/data';
 import { thumbStyle } from '../../scripts/map/places';
@@ -28,7 +30,9 @@ const meta: [string, string][] = [
   ['지역', `${p.sido} ${p.sgg}`],
   ['다녀온 날', p.date.replaceAll('-', '. ')],
   ['쓴 사람', p.author],
-];
+].filter(([, v]) => v) as [string, string][];
+// 본문까지 적은 곳은 실제 장소이므로 샘플 표시를 붙이지 않는다
+const isSample = source === 'sample' && !p.body;
 ---
 <Base title={`${p.title} — HERE`} scroll description={`${c.syllable} · ${p.sido} ${p.sgg}`}>
   <SiteHeader current="list" variant="page" />
@@ -36,7 +40,7 @@ const meta: [string, string][] = [
     <nav aria-label="위치" class="flex items-center gap-2 text-[13px] text-[var(--color-caption)]">
       <a href="/places" class="hover:text-[var(--color-ink)]">목록</a><span aria-hidden="true">/</span>
       <a href={`/places/${c.id}`} class="hover:text-[var(--color-ink)]">{c.syllable} {c.en}</a>
-      {source === 'sample' && <span class="ml-auto eyebrow !tracking-[0.06em]">샘플 데이터</span>}
+      {isSample && <span class="ml-auto eyebrow !tracking-[0.06em]">샘플 데이터</span>}
     </nav>
 
     <div class="mt-8 grid gap-10 lg:grid-cols-[7fr_5fr] lg:gap-14">
@@ -44,6 +48,8 @@ const meta: [string, string][] = [
         <div class="flex items-center gap-2"><CatChip id={p.primary} size="lg" />{p.secondary.map((s) => <CatChip id={s} size="md" />)}</div>
         <h1 class="display mt-6 text-[38px] leading-[1.12] sm:text-[52px]">{p.title}</h1>
         {p.tags.length > 0 && <p class="mt-4 flex flex-wrap gap-2">{p.tags.map((t) => <span class="border border-[var(--color-linen)] px-2 py-0.5 text-[12.5px] text-[var(--color-caption)]">{tagLabel(t)}</span>)}</p>}
+
+        {p.food && <FoodFacts food={p.food} />}
 
         <figure class="mt-10 aspect-[4/3] overflow-hidden rounded-[2px] bg-[var(--color-linen)]">
           {pics[0]
@@ -59,6 +65,7 @@ const meta: [string, string][] = [
         <div class="prose-here mt-10 max-w-[680px] text-[16.5px] leading-[1.85]">
           {p.body ? paragraphs.map((t) => <p class="mb-5">{t}</p>) : <p class="text-[var(--color-caption)]">{source === 'sample' ? '샘플 장소라 본문이 없습니다.' : '아직 글이 없습니다.'}</p>}
         </div>
+        {p.food && <MenuPicker food={p.food} />}
       </article>
 
       <aside class="lg:sticky lg:top-24 lg:self-start">

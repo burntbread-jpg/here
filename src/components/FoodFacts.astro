@@ -1,0 +1,63 @@
+---
+// '맛' 장소의 한눈 정보: 지도 평점 3곳, 예약 앱, 블루리본·미쉐린. 확인하지 못한 값은 '확인 전'으로 둔다.
+import type { Food } from '../lib/data';
+interface Props { food: Food }
+const { food } = Astro.props;
+const day = (d: string) => d.replaceAll('-', '. ');
+---
+<section class="mt-8" aria-label="평점과 예약">
+  {food.awards.length > 0 && (
+    <ul class="mb-6 flex flex-wrap gap-x-6 gap-y-3">
+      {food.awards.map((a) => (
+        <li class="flex items-center gap-2.5">
+          <span class:list={['award', a.kind]} aria-hidden="true">
+            {a.kind === 'blueribbon'
+              ? <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 11 5 21l-.6-4L1 16.500 8.500 8zM12 11l7 10 .6-4 3.400-.5L15.500 8z" fill="currentColor" opacity=".7"/><path d="M12 10C8 3 3.500 3 3.500 7S8 11 12 10c4 1 8.500 1 8.500-3S16 3 12 10z" fill="currentColor"/></svg>
+              : <svg viewBox="0 0 24 24" width="22" height="22"><path d="m12 2 2.900 6.500 7.100.700-5.300 4.700 1.500 7L12 17.300 5.800 20.900l1.500-7L2 9.200l7.100-.7z" fill="currentColor"/></svg>}
+          </span>
+          <span><strong class="block text-[15px] font-semibold">{a.label}</strong><span class="block text-[12.5px] text-[var(--color-caption)]">{a.note}</span></span>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  <ul class="ratings grid grid-cols-3 border-y border-[var(--color-ink)]">
+    {food.ratings.map((r) => (
+      <li>
+        <a href={r.url} target="_blank" rel="noopener" class="block py-4">
+          <span class="block text-[13px]">{r.label}</span>
+          {r.score != null
+            ? <span class="num mt-1.5 block text-[30px] leading-none sm:text-[36px]">{r.score.toFixed(1)}<span class="ml-1 text-[13px] text-[var(--color-caption)]">/ 5</span></span>
+            : <span class="mt-1.5 flex h-[30px] items-center text-[15px] text-[var(--color-caption)] sm:h-[36px]">확인 전</span>}
+          <span class="mt-2 block text-[12.5px] text-[var(--color-caption)]">{r.score != null ? `${r.count}건 · 보기 ↗` : '직접 보기 ↗'}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <dl>
+    {food.booking.map((b) => (
+      <div class="grid grid-cols-[6.5rem_1fr] items-baseline border-b border-[var(--color-linen)] py-3 text-[14px]">
+        <dt class="text-[var(--color-caption)]">{b.label}</dt>
+        <dd class="flex flex-wrap items-baseline gap-x-2">
+          <strong class="font-semibold">{{ yes: '앱 예약 가능', listed: '앱 예약 안 됨', no: '없음', unknown: '확인 전' }[b.status]}</strong>
+          <span class="text-[13px] text-[var(--color-caption)]">{b.note}</span>
+          {b.url && <a href={b.url} target="_blank" rel="noopener" class="text-[13px] underline underline-offset-2">보기 ↗</a>}
+        </dd>
+      </div>
+    ))}
+    {food.phone && (
+      <div class="grid grid-cols-[6.5rem_1fr] border-b border-[var(--color-linen)] py-3 text-[14px]">
+        <dt class="text-[var(--color-caption)]">전화</dt><dd><a href={`tel:${food.phone}`} class="num underline underline-offset-2">{food.phone}</a></dd>
+      </div>
+    )}
+  </dl>
+  <p class="mt-3 text-[12.5px] text-[var(--color-caption)]">{day(food.checked)} 확인. 평점은 자동으로 바뀌지 않습니다.</p>
+</section>
+<style>
+  .ratings li + li { border-left: 1px solid var(--color-linen); padding-left: 16px; }
+  .ratings a { transition: opacity 160ms var(--ease-out); }
+  @media (hover: hover) { .ratings a:hover { opacity: .6; } }
+  .blueribbon { color: #1F55B5; }
+  .michelin { color: #B3192B; }
+</style>

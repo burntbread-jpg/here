@@ -1,20 +1,134 @@
 {
- "_note": "시안용 샘플. 실제 장소 아님.",
+ "_note": "분류마다 1곳. 본문(body)이 있는 곳은 실제 장소, 나머지는 샘플.",
  "places": [
   {
-   "id": "c3-3",
-   "title": "샘플 코스 다 4",
+   "id": "milgateau",
+   "title": "밀갸또",
+   "body": "교대역 근처 주택가 골목에 있는 작은 프랑스 디저트 가게. 겹겹이 구운 페이스트리에 크림을 채운 밀푀유가 대표 메뉴이고, 타르트와 에끌레어, 마카롱도 있습니다.\n\n밀푀유는 늦게 가면 다 팔릴 수 있고 나오는 시간이 정해져 있다는 후기가 있어요. 밀푀유가 목적이라면 가기 전에 물어보는 편이 좋습니다.\n\n영업시간은 11:00–19:00으로 나오지만 월요일 휴무는 안내마다 다릅니다. 매장에서 먹을 수 있는지도 후기가 엇갈리니 함께 확인하세요.",
    "primary": "eat",
    "secondary": [],
    "tags": [],
-   "lng": 127.10118,
-   "lat": 37.56571,
+   "lng": 127.01819,
+   "lat": 37.49319,
    "sido": "서울특별시",
-   "sgg": "광진구",
-   "author": "편집자 A",
-   "date": "2026-10-03",
-   "course": "c3",
-   "order": 4
+   "sgg": "서초구",
+   "author": "",
+   "date": "",
+   "food": {
+    "checked": "2026-12-17",
+    "phone": "02-585-9997",
+    "ratings": [
+     {
+      "label": "네이버 지도",
+      "score": null,
+      "count": null,
+      "url": "https://map.naver.com/p/search/%EB%B0%80%EA%B0%B8%EB%98%90%20%EA%B5%90%EB%8C%80"
+     },
+     {
+      "label": "구글 지도",
+      "score": 4.5,
+      "count": 135,
+      "url": "https://www.google.com/maps/search/?api=1&query=%EB%B0%80%EA%B0%B8%EB%98%90%20%EC%84%9C%EC%B4%88%EB%8C%80%EB%A1%9C58%EA%B8%B8%2037"
+     },
+     {
+      "label": "카카오맵",
+      "score": 4,
+      "count": 86,
+      "url": "https://place.map.kakao.com/20480450"
+     }
+    ],
+    "booking": [
+     {
+      "label": "캐치테이블",
+      "status": "listed",
+      "note": "가게는 올라와 있고 전화 예약만 안내해요",
+      "url": "https://www.catchtable.net/shop/milgyatto"
+     },
+     {
+      "label": "테이블링",
+      "status": "unknown",
+      "note": "웹 검색에서는 찾지 못했어요"
+     }
+    ],
+    "awards": [
+     {
+      "kind": "blueribbon",
+      "label": "블루리본",
+      "note": "여러 후기에서 확인 · 올해 수록 여부는 확인 전"
+     }
+    ],
+    "unit": "개",
+    "menu": [
+     {
+      "name": "밀푀유",
+      "price": 11000,
+      "good": 10,
+      "bad": 1,
+      "note": "대표 메뉴, 달다는 평도 있음"
+     },
+     {
+      "name": "레몬타르트",
+      "price": 10000,
+      "good": 5,
+      "bad": 0,
+      "note": "산뜻한 신맛"
+     },
+     {
+      "name": "오페라",
+      "price": 10000,
+      "good": 2,
+      "bad": 0,
+      "note": "커피와 초콜릿"
+     },
+     {
+      "name": "에끌레어",
+      "price": null,
+      "good": 5,
+      "bad": 0,
+      "note": "평은 좋지만 현재 가격을 몰라 추천에서 빠져요"
+     },
+     {
+      "name": "마카롱",
+      "price": null,
+      "good": 4,
+      "bad": 0,
+      "note": "평은 좋지만 현재 가격을 몰라 추천에서 빠져요"
+     },
+     {
+      "name": "바닐라타르트",
+      "price": 10000,
+      "good": 1,
+      "bad": 2,
+      "note": "크림이 묵직하다는 평"
+     },
+     {
+      "name": "몽블랑타르트",
+      "price": 10000,
+      "good": 0,
+      "bad": 0
+     },
+     {
+      "name": "바스크치즈케이크",
+      "price": 10000,
+      "good": 0,
+      "bad": 0
+     },
+     {
+      "name": "딸기타르트",
+      "price": 12000,
+      "good": 0,
+      "bad": 0,
+      "note": "시즌 메뉴"
+     },
+     {
+      "name": "복숭아타르트",
+      "price": 9000,
+      "good": 0,
+      "bad": 0
+     }
+    ],
+    "basis": "2026. 12. 17에 공개 리뷰 24건(뽈레 10, 구글 5, 블로그 5, 다이닝코드 4)을 읽고 메뉴별 평가를 센 결과입니다. 가격은 다이닝코드·뽈레·캐치테이블에 올라온 값이라 매장과 다를 수 있어요."
+   }
   },
   {
    "id": "c3-1",

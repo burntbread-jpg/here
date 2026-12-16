@@ -6,6 +6,12 @@ import { thumbStyle } from '../scripts/map/places';
 import { thumb } from '../lib/photos';
 interface Props { place: Place; index: number }
 const { place: p, index } = Astro.props;
+// 맛 장소는 평점·예약·인증을 한 줄로 붙인다(확인된 것만)
+const facts = p.food ? [
+  ...p.food.awards.map((a) => a.label),
+  ...p.food.ratings.filter((r) => r.score != null).map((r) => `${r.label} ${r.score!.toFixed(1)}`),
+  ...p.food.booking.filter((b) => b.status === 'yes').map((b) => `${b.label} 예약`),
+] : [];
 const t = p.photos?.[0] ? await thumb(p.photos[0]) : null;
 ---
 <li class="place-row border-b border-[var(--color-linen)]" data-sido={p.sido}>
@@ -13,7 +19,8 @@ const t = p.photos?.[0] ? await thumb(p.photos[0]) : null;
     <span class="num self-start pt-1 text-[12px] text-[var(--color-caption)]">{String(index + 1).padStart(2, '0')}</span>
     <span class="min-w-0">
       <span class="display block truncate text-[19px] leading-snug sm:text-[21px]">{p.title}</span>
-      <span class="mt-1 block truncate text-[13px] text-[var(--color-caption)]">{p.sido} {p.sgg} · {p.author}</span>
+      <span class="mt-1 block truncate text-[13px] text-[var(--color-caption)]">{[`${p.sido} ${p.sgg}`, p.author].filter(Boolean).join(' · ')}</span>
+      {facts.length > 0 && <span class="mt-1 block text-[13px]">{facts.join(' · ')}</span>}
       <span class="mt-2 flex items-center gap-1">
         <CatChip id={p.primary} />{p.secondary.map((s) => <CatChip id={s} />)}
       </span>

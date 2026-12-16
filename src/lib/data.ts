@@ -4,6 +4,19 @@
 import sample from '../data/sample-places.json';
 import type { CategoryId } from '../data/categories';
 
+/** '맛' 장소에만 붙는 정보. 사람이 확인해 적은 값이며 자동으로 갱신되지 않는다. docs/DATA.md §맛 */
+export interface MenuItem { name: string; price: number | null; good: number; bad: number; note?: string }
+export interface Food {
+  checked: string;                                  // 확인한 날 YYYY-MM-DD
+  phone?: string;
+  ratings: { label: string; score: number | null; count: number | null; url: string }[];  // 5점 만점, 모르면 null
+  booking: { label: string; status: 'yes' | 'listed' | 'no' | 'unknown'; note?: string; url?: string }[]; // listed: 앱에 있지만 앱 예약은 안 됨
+  awards: { kind: 'blueribbon' | 'michelin'; label: string; note: string }[];             // 없으면 빈 배열
+  unit: string;                                     // 세는 말(개, 인분)
+  menu: MenuItem[];
+  basis: string;                                    // 집계 근거
+}
+
 export interface Place {
   id: string; title: string; body?: string | null;
   primary: CategoryId; secondary: CategoryId[]; tags: string[];
@@ -13,6 +26,7 @@ export interface Place {
   author: string;          // 표시 이름(이메일 아님)
   date: string;            // 다녀온 날 YYYY-MM-DD
   course?: string; order?: number;
+  food?: Food;
 }
 export interface Course { id: string; title: string; author: string; date: string }
 export interface Dataset { places: Place[]; courses: Course[]; source: 'supabase' | 'sample' }
@@ -56,5 +70,5 @@ async function fromSupabase(url: string, key: string): Promise<Dataset> {
   return { places, courses, source: 'supabase' };
 }
 
-/** 지도·목록에서 쓰는 가벼운 형태(본문 제외) */
-export const slim = ({ body: _b, ...rest }: Place) => rest;
+/** 지도·목록에서 쓰는 가벼운 형태(본문·맛 정보 제외) */
+export const slim = ({ body: _b, food: _f, ...rest }: Place) => rest;

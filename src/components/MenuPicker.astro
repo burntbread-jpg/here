@@ -1,0 +1,82 @@
+---
+// 예산·인원 메뉴 추천. 고르는 규칙은 lib/menu-pick.ts
+import type { Food } from '../lib/data';
+import { score } from '../lib/menu-pick';
+interface Props { food: Food }
+const { food } = Astro.props;
+const menu = food.menu.toSorted((a, b) => (b.good + b.bad ? score(b) : 0) - (a.good + a.bad ? score(a) : 0));
+---
+<section id="menu-picker" class="mt-14" data-menu={JSON.stringify(food.menu)} data-unit={food.unit}>
+  <h2 class="display text-[26px]">무엇을 고를까</h2>
+  <p class="mt-2 text-[14px] text-[var(--color-caption)]">예산과 인원을 넣으면 평이 좋은 메뉴로 조합해 드려요.</p>
+
+  <form class="mt-6 grid grid-cols-2 gap-x-5 gap-y-5 sm:grid-cols-[2fr_1fr_1.4fr]">
+    <label class="pf col-span-2 sm:col-span-1"><span>전체 예산(원)</span><input name="budget" type="number" inputmode="numeric" min="0" max="1000000" step="1000" value="30000" class="num" /></label>
+    <label class="pf"><span>인원(명)</span><input name="people" type="number" inputmode="numeric" min="1" max="20" step="1" value="2" class="num" /></label>
+    <label class="pf"><span>양</span><select name="per"><option value="1">1인 1{food.unit}</option><option value="2">1인 2{food.unit}</option></select></label>
+  </form>
+
+  <div id="pick-result" class="mt-6 border-t border-[var(--color-ink)]" aria-live="polite"></div>
+
+  <details class="mt-8 border-t border-[var(--color-linen)]">
+    <summary class="cursor-pointer py-3 text-[14px]">전체 메뉴와 리뷰 집계</summary>
+    <table class="w-full text-left text-[14px]">
+      <thead class="text-[12.5px] text-[var(--color-caption)]"><tr><th class="py-2 font-normal">메뉴</th><th class="py-2 text-right font-normal">가격</th><th class="py-2 text-right font-normal">좋았다</th><th class="py-2 text-right font-normal">아쉬웠다</th></tr></thead>
+      <tbody>
+        {menu.map((m) => (
+          <tr class="border-t border-[var(--color-linen)] align-top">
+            <td class="py-2.5 pr-3">{m.name}{m.note && <span class="block text-[12.5px] text-[var(--color-caption)]">{m.note}</span>}</td>
+            <td class="num whitespace-nowrap py-2.5 text-right">{m.price != null ? m.price.toLocaleString('ko-KR') : '확인 전'}</td>
+            <td class="num py-2.5 text-right">{m.good}</td><td class="num py-2.5 text-right">{m.bad}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+  <p class="mt-3 text-[12.5px] leading-relaxed text-[var(--color-caption)]">{food.basis}</p>
+</section>
+<style>
+  .pf { display: block; font-size: 13px; color: var(--color-caption); }
+  .pf input, .pf select { display: block; width: 100%; height: 44px; margin-top: 4px; border: 0; border-bottom: 1px solid var(--color-taupe); border-radius: 0; background: transparent; color: var(--color-ink); font-size: 20px; }
+  .pf select { font-size: 16px; }
+  .pf input:focus-visible, .pf select:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+</style>
+<script>
+  import { pickMenu, candidates } from '../lib/menu-pick';
+  const root = document.getElementById('menu-picker');
+  if (root) {
+    const menu = JSON.parse(root.dataset.menu!), unit = root.dataset.unit!;
+    const form = root.querySelector('form')!, out = document.getElementById('pick-result')!;
+    const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
+    const el = (tag: string, cls: string, text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+    const draw = () => {
+      const f = new FormData(form);
+      const budget = Math.min(1_000_000, Math.max(0, Math.floor(Number(f.get('budget')) || 0)));
+      const people = Math.min(20, Math.max(1, Math.floor(Number(f.get('people')) || 1)));
+      const r = pickMenu(menu, budget, people, Number(f.get('per')) || 1);
+      out.replaceChildren();
+      if (!r.pieces) {
+        const prices = candidates(menu).map((m) => m.price!);
+        out.append(el('p', 'py-5 text-[15px]', prices.length ? `이 예산으로는 고를 수 있는 추천 메뉴가 없어요. ${won(Math.min(...prices))}부터 가능해요.` : '아직 추천할 만큼 모은 리뷰가 없어요.'));
+        return;
+      }
+      const ul = el('ul', '');
+      for (const { item, count } of r.picks) {
+        const li = el('li', 'grid grid-cols-[1fr_auto] gap-x-4 border-b border-[var(--color-linen)] py-3.5');
+        const left = el('div', 'min-w-0');
+        left.append(el('p', 'text-[17px] font-semibold', `${item.name} ${count}${unit}`));
+        left.append(el('p', 'mt-0.5 text-[13px] text-[var(--color-caption)]', `리뷰 ${item.good + item.bad}건 중 ${item.good}건이 좋다고 했어요${item.note ? ` · ${item.note}` : ''}`));
+        li.append(left, el('p', 'num text-[15px]', won(item.price! * count)));
+        ul.append(li);
+      }
+      const sum = el('p', 'flex items-baseline justify-between py-4 text-[15px]');
+      sum.append(el('span', '', `합계 · 1인 ${won(Math.round(r.total / people))}`), el('strong', 'num text-[22px] font-semibold', won(r.total)));
+      out.append(ul, sum, el('p', 'text-[13px] text-[var(--color-caption)]', r.pieces < r.target
+        ? `예산 안에서는 ${r.target}${unit} 중 ${r.pieces}${unit}까지 고를 수 있어요. 나눠 드시거나 예산을 늘려 보세요.`
+        : `예산에서 ${won(budget - r.total)} 남아요.`));
+    };
+    form.addEventListener('input', draw);
+    form.addEventListener('submit', (e) => { e.preventDefault(); draw(); });
+    draw();
+  }
+</script>
