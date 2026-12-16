@@ -1,84 +1,81 @@
 ---
-// 홈 — 백지도 위의 사진 지도(2026-12-07, 3D 한지 지도를 대신함). 사진 묶음을 누르면 가까이, 사진을 누르면 그 장소로.
+// 홈 — 백지도 위의 사진 지도(시안 H, 2026-12-16 확정). 동작은 src/scripts/map/photo-map.ts
 import Base from '../layouts/Base.astro';
 import SiteHeader from '../components/SiteHeader.astro';
-import { CATEGORIES } from '../data/categories';
 import { getData } from '../lib/data';
 const { places, courses, source } = await getData();
-const count = (id: string) => places.filter((p) => p.primary === id).length;
 ---
 <Base title="HERE — 가까운 곳을 찍고 잇는 지도" scroll>
-  <!-- 데스크톱: 왼쪽 소개 칸 + 오른쪽 지도 칸. 모바일: 위 지도, 아래 소개 -->
-  <div class="home relative grid w-full md:h-dvh md:grid-cols-[minmax(360px,34%)_1fr]">
+  <!-- 데스크톱: 왼쪽 소개 + 오른쪽 지도. 모바일: 위 지도, 아래 소개 -->
+  <div class="home relative grid w-full md:h-dvh md:grid-cols-[minmax(340px,42%)_1fr]">
     <SiteHeader current="home" />
 
-    <section class="intro order-2 flex flex-col px-5 pt-8 pb-8 sm:px-8 md:order-1 md:justify-between md:px-12 md:pt-32 md:pb-10">
+    <section class="intro order-2 flex flex-col px-5 pt-9 pb-8 sm:px-8 md:order-1 md:justify-between md:pt-[22dvh] md:pr-10 md:pb-11 md:pl-16">
       <div>
         <p class="atlas-kicker">A MAP OF NEARBY MOMENTS</p>
-        <h2 class="atlas-title mt-5">가까운 곳을<br />찍고, 잇다.</h2>
-        <p class="mt-6 max-w-[24rem] text-[15.5px] leading-[1.85] font-light text-[var(--color-ink-2)]">지도를 끌어, 우리가 찍어 둔 곳으로.<br />사진을 누르면 더 가까이 다가갑니다.</p>
-        <p class="mt-5 text-[13px] text-[var(--color-caption)] tnum">{places.length}곳 · 코스 {courses.length}개{source === 'sample' && ' · 샘플 데이터'}</p>
-        <ul class="mt-6 flex flex-wrap gap-x-4 gap-y-1.5" aria-label="분류">
-          {CATEGORIES.map((c) => (
-            <li><a href={`/places/${c.id}`} class="cat-link"><span class="display text-[14px]">{c.syllable}</span><span class="num text-[12px] text-[var(--color-caption)]">{count(c.id)}</span></a></li>
-          ))}
-        </ul>
+        <h2 class="atlas-title mt-6">가까운 곳을<br />찍고, 잇다.</h2>
+        <p class="mt-7 text-[15.5px] leading-[1.9] text-[var(--color-ink-2)] lg:text-[17px]">지도를 끌어, 우리가 찍어 둔 곳으로.<br />시·도를 누르면 더 가까이 다가갑니다.</p>
       </div>
-      <div class="explore mt-10 border-t border-[var(--color-linen)] pt-5">
-        <div class="flex items-center gap-6">
-          <span class="atlas-kicker !text-[12px]">EXPLORE KOREA</span>
-          <span class="ml-auto flex items-center gap-5">
+      <div class="mt-10 border-t border-[var(--color-linen)] pt-5">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <span class="explore">EXPLORE KOREA</span>
+          <span class="ml-auto flex items-center gap-4">
             <button type="button" id="zin" class="ctl" aria-label="확대">+</button>
             <button type="button" id="zout" class="ctl" aria-label="축소">−</button>
-            <button type="button" id="fit" class="ctl ctl-text">전체 보기</button>
-            <a href="/map" class="ctl ctl-text">지도 ↗</a>
+            <button type="button" id="fit" class="ctl ctl-text">처음 위치</button>
+            <a href="/map" class="ctl ctl-text">전체 보기 ↗</a>
           </span>
         </div>
-        <p class="mt-3 text-[12.5px] font-light text-[var(--color-caption)]"><span class="hidden md:inline">끌어서 이동 · 휠로 확대 · 사진 묶음을 누르면 가까이</span><span class="md:hidden">두 손가락으로 확대 · 사진 묶음을 누르면 가까이</span></p>
+        <p class="mt-3 text-[13px] leading-relaxed text-[var(--color-caption)]">드래그하여 이동 · 사진이나 시·도를 눌러 확대<br />{places.length}곳 · 코스 {courses.length}개{source === 'sample' && ' · 샘플 데이터'}</p>
       </div>
     </section>
 
-    <div class="stage relative order-1 h-[66dvh] min-h-[440px] overflow-hidden md:order-2 md:h-auto md:min-h-0">
-      <div id="photo-map" class="absolute inset-0" role="region" aria-label="사진 지도"></div>
+    <div class="stage relative order-1 h-[68dvh] min-h-[440px] overflow-hidden md:order-2 md:h-auto md:min-h-0">
+      <div id="photo-map" role="region" aria-label="사진 지도"></div>
     </div>
   </div>
 </Base>
 <style is:global>
-  /* 홈 지도만: 세이지색 땅, 바탕색 경계선(ELSEWHERE 지구본의 색을 따름) */
-  html { --color-land: #AFB9A3; --color-line: #F4F4F1; --color-line-2: #C2CAB8; --color-coast: #9EAA92; }
-  .intro { background: var(--color-paper); position: relative; z-index: 20; }
-  .atlas-kicker { font-family: var(--f-latin); font-size: 12.5px; font-weight: 400; letter-spacing: 0.2em; color: var(--color-ink-2); }
-  .atlas-title { font-family: var(--f-body); font-weight: 400; font-size: 38px; line-height: 1.22; letter-spacing: -0.02em; color: var(--color-ink); }
-  @media (min-width: 640px) { .atlas-title { font-size: 48px; } }
-  .cat-link { display: inline-flex; align-items: baseline; gap: 5px; color: var(--color-ink); transition: opacity 160ms var(--ease-out); }
-  @media (hover: hover) { .cat-link:hover { opacity: .6; } }
-  .ctl { border: 0; background: none; padding: 4px 2px; font-size: 21px; font-weight: 300; line-height: 1; color: var(--color-ink); cursor: pointer; transition: opacity 160ms var(--ease-out), transform 120ms var(--ease-out); }
-  .ctl-text { font-size: 13.5px; font-weight: 400; }
+  /* 홈에서만 쓰는 색: 미색 바탕, 세이지색 땅, 바탕색 경계선 */
+  html { --color-paper: #F4F2ED; --color-linen: #DCD9D1; --color-land: #A7B39A; --color-line: #F4F2ED; --color-line-2: #BBC5B0; --color-coast: #A7B39A; }
+  .intro { position: relative; z-index: 20; background: var(--color-paper); }
+  .atlas-kicker { font-family: var(--f-latin); font-size: 13px; letter-spacing: 0.2em; color: #55574F; }
+  .atlas-title { font-family: var(--f-body); font-weight: 400; font-size: clamp(38px, 4.2vw, 60px); line-height: 1.2; letter-spacing: -0.02em; }
+  .explore { font-family: var(--f-latin); font-size: 13px; letter-spacing: 0.08em; color: var(--color-ink-2); }
+  .ctl { border: 0; background: none; padding: 4px 2px; font-size: 22px; font-weight: 300; line-height: 1; color: var(--color-ink); cursor: pointer; transition: opacity 160ms var(--ease-out), transform 120ms var(--ease-out); }
+  .ctl-text { font-size: 14px; font-weight: 400; }
   .ctl:active { transform: scale(.97); }
   @media (hover: hover) { .ctl:hover { opacity: .6; } }
-  @media (max-width: 767.98px) { .ctl { min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; } }
-  #photo-map .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { display: none; } /* 확대·축소는 소개 칸 아래 줄에서 */
 
-  /* 사진 표식: 흰 테두리 사진 + 아래 핀. 묶음은 사진을 살짝 겹쳐 쌓고 장수를 단다 */
-  .pm { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; cursor: pointer; --s: 44px; }
-  .pm-stack { --s: 46px; }
-  .pm-card { position: relative; display: block; width: var(--s); height: var(--s); box-sizing: border-box; border: 3px solid #fff; background: #fff; overflow: hidden;
-    box-shadow: 0 2px 8px rgb(30 32 26 / .2); transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out); }
-  .pm-stack .pm-card { position: absolute; left: 50%; top: 0; transform: translate(calc(-50% + var(--i) * 6px), calc(var(--i) * -5px)); }
-  .pm-stack .pm-front { position: relative; left: auto; transform: none; }
-  .pm-stack { padding-top: 10px; }
+  /* 머리말: 로고를 크게, 지도를 가리는 그라데이션 없이 */
+  .home .site-header:not(.is-page) { background: none; }
+  .home .wordmark { font-size: 24px; font-weight: 400; letter-spacing: 0.06em; }
+  .home .wordmark::after { content: '.'; }
+  @media (min-width: 768px) { .home .site-header { padding: 28px 40px 0 64px; } .home .wordmark { font-size: 32px; } }
+  @media (max-width: 767.98px) { .ctl { min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; } }
+
+  /* 지도 라이브러리가 .maplibregl-map 에 position: relative 를 주므로 id 로 덮는다 */
+  #photo-map { position: absolute; inset: 0; }
+  #photo-map .maplibregl-ctrl-group { display: none; } /* 확대·축소는 소개 칸 아래 줄에 있다 */
+
+  /* 사진 표식. position 은 지도 라이브러리(.maplibregl-marker: absolute)에 맡긴다. 여기서 바꾸면 자리가 어긋난다 */
+  .pm { --s: 46px; --step: 18px; display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+  .pm-fan { display: flex; padding-bottom: 8px; transition: transform 220ms var(--ease-out); }
+  .pm-card { flex: none; width: var(--s); height: var(--s); border: 3px solid #fff; background: #fff; box-shadow: 0 2px 8px rgb(30 32 26 / .18); }
+  .pm-card + .pm-card { margin-left: calc(var(--step) - var(--s)); }
+  .pm-card:nth-child(even) { transform: translateY(7px); }
   .pm-card img, .pm-fill { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .pm-n { position: absolute; right: -8px; top: 2px; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px;
-    background: var(--color-ink); color: var(--color-paper); font-size: 12px; line-height: 22px; text-align: center; z-index: 3; }
-  .pm-pin { width: 8px; height: 8px; margin-top: 5px; border-radius: 999px; background: #43463F; box-shadow: 0 0 0 2.5px #F4F4F1, 0 0 0 7px rgb(67 70 63 / .18); }
-  @media (hover: hover) { .pm:hover .pm-front { transform: translateY(-3px); box-shadow: 0 8px 18px rgb(30 32 26 / .24); } .pm:hover { z-index: 5; } }
-  .pm:active .pm-front { transform: scale(.97); }
-  @media (max-width: 767.98px) { .pm { --s: 40px; } .pm-stack { --s: 42px; } }
+  .pm-pin { width: 8px; height: 8px; margin-top: 6px; border-radius: 999px; background: #4A4D45; border: 1.5px solid var(--color-paper); box-sizing: content-box; box-shadow: 0 0 0 5px rgb(93 99 86 / .25); }
+  .pm-n { position: absolute; left: calc(50% + 14px); bottom: -3px; font-size: 12px; line-height: 16px; color: var(--color-ink); text-shadow: 0 0 3px var(--color-paper), 0 0 3px var(--color-paper); }
+  @media (hover: hover) { .pm:hover { z-index: 5; } .pm:hover .pm-fan { transform: translateY(-4px); } }
+  .pm:active .pm-fan { transform: scale(.97); }
+  .pm:focus-visible { z-index: 5; }
+  @media (max-width: 767.98px) { .pm { --s: 36px; --step: 13px; } .pm-card { border-width: 2px; } }
 </style>
 <script>
   import { initPhotoMap } from '../scripts/map/photo-map';
-  const { map, fitAll } = await initPhotoMap(document.getElementById('photo-map')!);
-  document.getElementById('zin')!.addEventListener('click', () => map.zoomIn());
-  document.getElementById('zout')!.addEventListener('click', () => map.zoomOut());
-  document.getElementById('fit')!.addEventListener('click', fitAll);
+  const api = await initPhotoMap(document.getElementById('photo-map')!);
+  document.getElementById('zin')!.addEventListener('click', api.zoomIn);
+  document.getElementById('zout')!.addEventListener('click', api.zoomOut);
+  document.getElementById('fit')!.addEventListener('click', api.fitAll);
 </script>
