@@ -8,6 +8,9 @@ import FoodFacts from '../../components/FoodFacts.astro';
 import MenuPicker from '../../components/MenuPicker.astro';
 import StayFacts from '../../components/StayFacts.astro';
 import StayDetails from '../../components/StayDetails.astro';
+import WalkFacts from '../../components/WalkFacts.astro';
+import WalkPicker from '../../components/WalkPicker.astro';
+import WalkDetails from '../../components/WalkDetails.astro';
 import { CAT, ATTRIBUTE_TAGS } from '../../data/categories';
 import { getData, type Place } from '../../lib/data';
 import { thumbStyle } from '../../scripts/map/places';
@@ -53,6 +56,7 @@ const isSample = source === 'sample' && !p.body;
 
         {p.food && <FoodFacts food={p.food} />}
         {p.stay && <StayFacts stay={p.stay} />}
+        {p.walk && <WalkFacts walk={p.walk} ink={c.ink} tint={c.tint} />}
 
         <figure class="mt-10 aspect-[4/3] overflow-hidden rounded-[2px] bg-[var(--color-linen)]">
           {pics[0]
@@ -70,6 +74,7 @@ const isSample = source === 'sample' && !p.body;
         </div>
         {p.food && <MenuPicker food={p.food} />}
         {p.stay && <StayDetails stay={p.stay} />}
+        {p.walk && <><WalkPicker walk={p.walk} /><WalkDetails walk={p.walk} /></>}
       </article>
 
       <aside class="lg:sticky lg:top-24 lg:self-start">

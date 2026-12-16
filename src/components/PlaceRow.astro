@@ -3,12 +3,14 @@
 import CatChip from './CatChip.astro';
 import type { Place } from '../lib/data';
 import { thumbStyle } from '../scripts/map/places';
+import { kmText, timeText, walkMinutes } from '../lib/walk-pick';
 import { thumb } from '../lib/photos';
 interface Props { place: Place; index: number }
 const { place: p, index } = Astro.props;
-// 맛·잠 장소는 성급·인증·평점·예약을 한 줄로 붙인다(확인된 것만)
+// 맛·잠·길 장소는 성급·인증·평점·예약·거리를 한 줄로 붙인다(확인된 것만)
 const info = p.food ?? p.stay;
 const facts = [
+  ...(p.walk ? [kmText(p.walk.length), `걸어서 ${timeText(walkMinutes(p.walk.length, p.walk.pace))}`, `난이도 ${p.walk.level.text}`] : []),
   ...(p.stay?.stars ? [`${p.stay.stars}성급`] : []),
   ...(info?.awards ?? []).map((a) => a.label),
   ...(info?.ratings ?? []).filter((r) => r.score != null).map((r) => `${r.label} ${r.score!.toFixed(1)}`),

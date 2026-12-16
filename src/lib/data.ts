@@ -32,6 +32,20 @@ export interface Stay {
   basis: string;
 }
 
+/** '길' 장소에만 붙는 정보. 경로 좌표는 public/geo/walks/ 의 GeoJSON 에 따로 둔다(OpenStreetMap, ODbL). */
+export interface WalkStop { name: string; short?: string; at: number; lng: number; lat: number; note?: string } // at: 시작점에서 걸은 거리(m)
+export interface Walk {
+  checked: string; geo: string;                     // 경로 파일 주소
+  length: number;                                   // 편도 m
+  pace: number; paceNote: string;                   // 1분에 걷는 거리(m)와 그 근거
+  level: { text: string; note: string };
+  stops: WalkStop[];                                // 걷는 순서대로
+  amenities: { kind: 'toilet' | 'water'; name: string; lng: number; lat: number }[];
+  profile: [number, number][];                      // [시작점에서 m, 해발 m]
+  facts: { label: string; value: string; note?: string }[];
+  basis: string;
+}
+
 export interface Place {
   id: string; title: string; body?: string | null;
   primary: CategoryId; secondary: CategoryId[]; tags: string[];
@@ -41,7 +55,7 @@ export interface Place {
   author: string;          // 표시 이름(이메일 아님)
   date: string;            // 다녀온 날 YYYY-MM-DD
   course?: string; order?: number;
-  food?: Food; stay?: Stay;
+  food?: Food; stay?: Stay; walk?: Walk;
 }
 export interface Course { id: string; title: string; author: string; date: string }
 export interface Dataset { places: Place[]; courses: Course[]; source: 'supabase' | 'sample' }
@@ -85,5 +99,5 @@ async function fromSupabase(url: string, key: string): Promise<Dataset> {
   return { places, courses, source: 'supabase' };
 }
 
-/** 지도·목록에서 쓰는 가벼운 형태(본문·맛·잠 정보 제외) */
-export const slim = ({ body: _b, food: _f, stay: _s, ...rest }: Place) => rest;
+/** 지도·목록에서 쓰는 가벼운 형태(본문·맛·잠·길 정보 제외) */
+export const slim = ({ body: _b, food: _f, stay: _s, walk: _w, ...rest }: Place) => rest;

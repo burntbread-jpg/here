@@ -1,0 +1,31 @@
+---
+// '길' 장소의 지나는 곳과 걷기 전 안내
+import type { Walk } from '../lib/data';
+import { kmText } from '../lib/walk-pick';
+interface Props { walk: Walk }
+const { walk } = Astro.props;
+---
+<section class="mt-14">
+  <h2 class="display text-[26px]">지나는 곳</h2>
+  <ol class="mt-5 border-t border-[var(--color-ink)]">
+    {walk.stops.map((s, i) => (
+      <li class="grid grid-cols-[2rem_1fr_auto] items-baseline border-b border-[var(--color-linen)] py-3 text-[14px]">
+        <span class="num text-[12px] text-[var(--color-caption)]">{i + 1}</span>
+        <span><strong class="text-[15px] font-semibold">{s.name}</strong>{s.note && <span class="mt-0.5 block text-[13px] leading-relaxed text-[var(--color-caption)]">{s.note}</span>}</span>
+        <span class="num pl-3 text-[13px] text-[var(--color-caption)]">{i ? kmText(s.at) : '출발'}</span>
+      </li>
+    ))}
+  </ol>
+</section>
+<section class="mt-14">
+  <h2 class="display text-[26px]">걷기 전에</h2>
+  <dl class="mt-5 border-t border-[var(--color-ink)]">
+    {walk.facts.map((f) => (
+      <div class="grid grid-cols-[6.5rem_1fr] items-baseline border-b border-[var(--color-linen)] py-3 text-[14px]">
+        <dt class="text-[var(--color-caption)]">{f.label}</dt>
+        <dd><strong class="font-semibold">{f.value}</strong>{f.note && <span class="mt-0.5 block text-[13px] leading-relaxed text-[var(--color-caption)]">{f.note}</span>}</dd>
+      </div>
+    ))}
+  </dl>
+  <p class="mt-3 text-[12.5px] leading-relaxed text-[var(--color-caption)]">{walk.basis}</p>
+</section>

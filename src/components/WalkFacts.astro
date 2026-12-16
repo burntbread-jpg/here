@@ -1,0 +1,58 @@
+---
+// '길' 장소의 한눈 정보: 거리·시간·난이도, 경로 지도, 높낮이
+import type { Walk } from '../lib/data';
+import { kmText, timeText, walkMinutes } from '../lib/walk-pick';
+interface Props { walk: Walk; ink: string; tint: string }
+const { walk, ink, tint } = Astro.props;
+const big = [
+  ['거리', kmText(walk.length), '편도'],
+  ['걷는 시간', timeText(walkMinutes(walk.length, walk.pace)), '쉬는 시간 빼고'],
+  ['난이도', walk.level.text, walk.level.note],
+];
+// 높낮이 그림: 가로 = 거리, 세로 = 해발 높이
+const W = 600, H = 96;
+const hs = walk.profile.map(([, h]) => h);
+const lo = Math.min(...hs), hi = Math.max(...hs);
+const x = (m: number) => +((m / walk.length) * W).toFixed(1);
+const y = (h: number) => +(H - 8 - ((h - lo) / (hi - lo || 1)) * (H - 20)).toFixed(1);
+const ridge = walk.profile.map(([m, h]) => `${x(m)},${y(h)}`).join(' ');
+---
+<section class="mt-8" aria-label="거리와 경로">
+  <ul class="walk-big grid grid-cols-3 border-y border-[var(--color-ink)]">
+    {big.map(([k, v, n]) => (
+      <li class="py-4"><span class="block text-[13px]">{k}</span><strong class="num val">{v}</strong><span class="block text-[12.5px] text-[var(--color-caption)]">{n}</span></li>
+    ))}
+  </ul>
+
+  <div id="walk-map" class="mt-6 w-full overflow-hidden border border-[var(--color-linen)]"
+    data-geo={walk.geo} data-ink={ink} data-tint={tint} data-walk={JSON.stringify({ stops: walk.stops, amenities: walk.amenities })}
+    role="img" aria-label={`${walk.stops.map((s) => s.name).join(', ')} 순서로 걷는 ${kmText(walk.length)} 경로`}></div>
+  <p class="mt-2 text-[12.5px] text-[var(--color-caption)]">{[['toilet', '화', '화장실'], ['water', '물', '식수대']].filter(([k]) => walk.amenities.some((a) => a.kind === k)).map(([, s, n]) => <><b class="font-semibold">{s}</b> {n} · </>)}지도 자료 © OpenStreetMap 기여자</p>
+
+  <figure class="mt-6">
+    <svg viewBox={`0 0 ${W} ${H}`} class="block w-full" role="img" aria-label={`높낮이: 해발 약 ${lo}m에서 ${hi}m 사이`}>
+      <polygon points={`0,${H} ${ridge} ${W},${H}`} fill={tint} />
+      <polyline points={ridge} fill="none" stroke={ink} stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+    </svg>
+    <figcaption class="mt-2 flex justify-between gap-4 text-[12.5px] text-[var(--color-caption)]"><span>{walk.stops[0].short ?? walk.stops[0].name}</span><span>높낮이 약 {lo}–{hi}m</span><span>{walk.stops.at(-1)!.short ?? walk.stops.at(-1)!.name}</span></figcaption>
+  </figure>
+</section>
+<style>
+  .walk-big li { padding-left: 16px; }
+  .walk-big li:first-child { padding-left: 0; }
+  .walk-big li + li { border-left: 1px solid var(--color-linen); }
+  .val { display: block; margin: 6px 0; font-size: 22px; line-height: 1.25; font-weight: 500; word-break: keep-all; }
+  @media (min-width: 640px) { .val { font-size: 30px; } }
+  #walk-map { aspect-ratio: 4 / 5; max-height: 620px; }
+  :global(.walk-stop) { display: flex; align-items: center; }
+  :global(.walk-stop b) { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 999px; border: 2px solid var(--color-land); background: var(--ink); color: #fff; font-family: var(--f-num); font-size: 12px; font-weight: 500; position: relative; z-index: 1; }
+  :global(.walk-stop span) { margin-left: -8px; padding: 2px 8px 2px 12px; border-radius: 0 999px 999px 0; background: var(--color-land); color: var(--color-ink); font-size: 12px; white-space: nowrap; box-shadow: 0 1px 3px rgb(0 0 0 / .16); }
+  :global(.walk-stop.is-off b) { background: var(--color-caption); }
+  :global(.walk-stop.is-off span) { color: var(--color-caption); }
+  :global(.walk-wc) { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; border: 1px solid var(--color-caption); background: var(--color-land); color: var(--color-ink); font-size: 11px; }
+</style>
+<script>
+  import { initWalkMap } from '../scripts/map/walk-map';
+  const el = document.getElementById('walk-map');
+  if (el) initWalkMap(el);
+</script>
