@@ -6,6 +6,8 @@ import CatChip from '../../components/CatChip.astro';
 import PlaceRow from '../../components/PlaceRow.astro';
 import FoodFacts from '../../components/FoodFacts.astro';
 import MenuPicker from '../../components/MenuPicker.astro';
+import StayFacts from '../../components/StayFacts.astro';
+import StayDetails from '../../components/StayDetails.astro';
 import { CAT, ATTRIBUTE_TAGS } from '../../data/categories';
 import { getData, type Place } from '../../lib/data';
 import { thumbStyle } from '../../scripts/map/places';
@@ -50,6 +52,7 @@ const isSample = source === 'sample' && !p.body;
         {p.tags.length > 0 && <p class="mt-4 flex flex-wrap gap-2">{p.tags.map((t) => <span class="border border-[var(--color-linen)] px-2 py-0.5 text-[12.5px] text-[var(--color-caption)]">{tagLabel(t)}</span>)}</p>}
 
         {p.food && <FoodFacts food={p.food} />}
+        {p.stay && <StayFacts stay={p.stay} />}
 
         <figure class="mt-10 aspect-[4/3] overflow-hidden rounded-[2px] bg-[var(--color-linen)]">
           {pics[0]
@@ -66,6 +69,7 @@ const isSample = source === 'sample' && !p.body;
           {p.body ? paragraphs.map((t) => <p class="mb-5">{t}</p>) : <p class="text-[var(--color-caption)]">{source === 'sample' ? '샘플 장소라 본문이 없습니다.' : '아직 글이 없습니다.'}</p>}
         </div>
         {p.food && <MenuPicker food={p.food} />}
+        {p.stay && <StayDetails stay={p.stay} />}
       </article>
 
       <aside class="lg:sticky lg:top-24 lg:self-start">

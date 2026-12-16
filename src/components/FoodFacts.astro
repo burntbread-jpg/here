@@ -1,6 +1,7 @@
 ---
 // '맛' 장소의 한눈 정보: 지도 평점 3곳, 예약 앱, 블루리본·미쉐린. 확인하지 못한 값은 '확인 전'으로 둔다.
 import type { Food } from '../lib/data';
+import MapRatings from './MapRatings.astro';
 interface Props { food: Food }
 const { food } = Astro.props;
 const day = (d: string) => d.replaceAll('-', '. ');
@@ -21,19 +22,7 @@ const day = (d: string) => d.replaceAll('-', '. ');
     </ul>
   )}
 
-  <ul class="ratings grid grid-cols-3 border-y border-[var(--color-ink)]">
-    {food.ratings.map((r) => (
-      <li>
-        <a href={r.url} target="_blank" rel="noopener" class="block py-4">
-          <span class="block text-[13px]">{r.label}</span>
-          {r.score != null
-            ? <span class="num mt-1.5 block text-[30px] leading-none sm:text-[36px]">{r.score.toFixed(1)}<span class="ml-1 text-[13px] text-[var(--color-caption)]">/ 5</span></span>
-            : <span class="mt-1.5 flex h-[30px] items-center text-[15px] text-[var(--color-caption)] sm:h-[36px]">{r.none ? '별점 없음' : '확인 전'}</span>}
-          <span class="mt-2 block text-[12.5px] text-[var(--color-caption)]">{r.score != null ? `${r.count}건 · 보기 ↗` : '직접 보기 ↗'}</span>
-        </a>
-      </li>
-    ))}
-  </ul>
+  <MapRatings ratings={food.ratings} />
 
   <dl>
     {food.booking.map((b) => (
@@ -55,9 +44,6 @@ const day = (d: string) => d.replaceAll('-', '. ');
   <p class="mt-3 text-[12.5px] text-[var(--color-caption)]">{day(food.checked)} 확인. 평점은 자동으로 바뀌지 않습니다.</p>
 </section>
 <style>
-  .ratings li + li { border-left: 1px solid var(--color-linen); padding-left: 16px; }
-  .ratings a { transition: opacity 160ms var(--ease-out); }
-  @media (hover: hover) { .ratings a:hover { opacity: .6; } }
   .blueribbon { color: #1F55B5; }
   .michelin { color: #B3192B; }
 </style>

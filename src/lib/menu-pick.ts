@@ -1,5 +1,5 @@
 // 예산과 인원에 맞는 메뉴 조합을 고른다. 방문자 브라우저에서 실행되며 외부로 보내는 것은 없다.
-// 점수는 사람이 리뷰를 읽고 센 '좋았다/아쉬웠다' 수(food.menu)에서 나온다. docs/DATA.md §맛
+// 점수는 사람이 리뷰를 읽고 센 '좋았다/아쉬웠다' 수(food.menu)에서 나온다. docs/DATA.md
 import type { MenuItem } from './data';
 
 export interface Pick { item: MenuItem; count: number }

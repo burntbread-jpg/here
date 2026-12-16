@@ -30,4 +30,4 @@
 
 ## 장소 필드
 
-`src/lib/data.ts`의 `Place`. '맛' 장소는 `food`(평점·예약 앱·인증·메뉴별 리뷰 집계)를 더 가진다. 사람이 확인해 적고, 모르는 값은 `null`/`unknown`으로 둔다. 메뉴 추천 규칙은 `src/lib/menu-pick.ts`. 아직 DB 열과 편집 화면에는 없다(§맛). DB 열 이름과의 대응: `primary_cat → primary`, `visited_on → date`, `author_name → author`, 코스는 `course_stops`에서 `course`, `order`로 붙는다.
+`src/lib/data.ts`의 `Place`. '맛' 장소는 `food`(평점·예약 앱·인증·메뉴별 리뷰 집계)를 더 가진다. 사람이 확인해 적고, 모르는 값은 `null`/`unknown`으로 둔다. 메뉴 추천 규칙은 `src/lib/menu-pick.ts`. '잠' 장소는 `stay`(성급·평점·요금·체크인·시설·항목별 리뷰)를 가진다. `food`와 `stay`는 아직 DB 열과 편집 화면에 없다. DB 열 이름과의 대응: `primary_cat → primary`, `visited_on → date`, `author_name → author`, 코스는 `course_stops`에서 `course`, `order`로 붙는다.

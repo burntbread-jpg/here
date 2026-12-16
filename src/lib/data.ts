@@ -4,17 +4,32 @@
 import sample from '../data/sample-places.json';
 import type { CategoryId } from '../data/categories';
 
-/** '맛' 장소에만 붙는 정보. 사람이 확인해 적은 값이며 자동으로 갱신되지 않는다. docs/DATA.md §맛 */
+/** '맛' 장소에만 붙는 정보. 사람이 확인해 적은 값이며 자동으로 갱신되지 않는다. docs/DATA.md */
 export interface MenuItem { name: string; price: number | null; good: number; bad: number; note?: string }
+export interface MapRating { label: string; score: number | null; count: number | null; none?: boolean; url: string } // 5점 만점, 모르면 null. none: 그 지도가 별점을 보여 주지 않음
 export interface Food {
   checked: string;                                  // 확인한 날 YYYY-MM-DD
   phone?: string;
-  ratings: { label: string; score: number | null; count: number | null; none?: boolean; url: string }[];  // 5점 만점, 모르면 null. none: 그 지도가 별점을 보여 주지 않음
+  ratings: MapRating[];
   booking: { label: string; status: 'yes' | 'listed' | 'no' | 'unknown'; note?: string; url?: string }[]; // listed: 앱에 있지만 앱 예약은 안 됨
   awards: { kind: 'blueribbon' | 'michelin'; count?: number; label: string; note: string }[];             // 없으면 빈 배열
   unit: string;                                     // 세는 말(개, 인분)
   menu: MenuItem[];
   basis: string;                                    // 집계 근거
+}
+
+/** '잠' 장소에만 붙는 정보. 맛과 같이 사람이 확인해 적는다. 근거를 찾지 못한 항목은 facts 에 넣지 않는다. */
+export interface Stay {
+  checked: string; phone?: string;
+  stars: number | null; starsNote?: string;         // 성급(1~5)
+  awards: { label: string; note: string }[];        // 미쉐린 키 등. 없으면 빈 배열
+  ratings: MapRating[];
+  price?: { text: string; note: string };           // 조회한 날짜·조건을 note 에 적는다
+  checkIn: string; checkOut: string;
+  links: { label: string; url: string }[];
+  facts: { label: string; value: string; note?: string }[];
+  reviews: { label: string; good: number; bad: number; note?: string }[];
+  basis: string;
 }
 
 export interface Place {
@@ -26,7 +41,7 @@ export interface Place {
   author: string;          // 표시 이름(이메일 아님)
   date: string;            // 다녀온 날 YYYY-MM-DD
   course?: string; order?: number;
-  food?: Food;
+  food?: Food; stay?: Stay;
 }
 export interface Course { id: string; title: string; author: string; date: string }
 export interface Dataset { places: Place[]; courses: Course[]; source: 'supabase' | 'sample' }
@@ -70,5 +85,5 @@ async function fromSupabase(url: string, key: string): Promise<Dataset> {
   return { places, courses, source: 'supabase' };
 }
 
-/** 지도·목록에서 쓰는 가벼운 형태(본문·맛 정보 제외) */
-export const slim = ({ body: _b, food: _f, ...rest }: Place) => rest;
+/** 지도·목록에서 쓰는 가벼운 형태(본문·맛·잠 정보 제외) */
+export const slim = ({ body: _b, food: _f, stay: _s, ...rest }: Place) => rest;
