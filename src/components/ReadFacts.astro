@@ -2,21 +2,14 @@
 // '책' 장소의 한눈 정보: 종류, 지금 열었나, 운영 시간, 지도 평점, 목적별로 맞는지
 import type { Read } from '../lib/data';
 import MapRatings from './MapRatings.astro';
-import { hoursRows } from '../lib/open-now';
+import OpenNow from './OpenNow.astro';
 interface Props { read: Read }
 const { read } = Astro.props;
 const MARK = { good: ['○', '좋아요'], some: ['△', '조건부'], no: ['✕', '안 맞아요'], unknown: ['?', '확인 전'] } as const;
 ---
 <section class="mt-8" aria-label="운영 시간과 평점">
   <p class="text-[14px]"><strong class="font-semibold">{read.kindLabel}</strong></p>
-  <div id="open-now" class="mt-3 flex items-baseline gap-2.5 text-[15px]" data-hours={JSON.stringify(read.hours)} aria-live="polite">
-    <span class="dot" aria-hidden="true"></span><strong class="state font-semibold">운영 시간</strong><span class="when text-[var(--color-caption)]"></span>
-  </div>
-  <dl class="mt-3 mb-6">
-    {hoursRows(read.hours).map((r) => <div class="row2"><dt>{r.days}</dt><dd class="num">{r.time}</dd></div>)}
-    <div class="row2"><dt>쉬는 날</dt><dd><strong class="font-semibold">{read.closed}</strong>{read.closedNote && <span class="note">{read.closedNote}</span>}</dd></div>
-    {read.phone && <div class="row2"><dt>전화</dt><dd><a href={`tel:${read.phone}`} class="num underline underline-offset-2">{read.phone}</a></dd></div>}
-  </dl>
+  <OpenNow hours={read.hours} closed={read.closed} closedNote={read.closedNote} phone={read.phone} />
   <MapRatings ratings={read.ratings} />
   <p class="mt-3 text-[12.5px] text-[var(--color-caption)]">{read.checked.replaceAll('-', '. ')} 확인. 평점과 운영 시간은 자동으로 바뀌지 않습니다.</p>
 </section>
@@ -36,25 +29,5 @@ const MARK = { good: ['○', '좋아요'], some: ['△', '조건부'], no: ['✕
   </ul>
 </section>
 <style>
-  .row2 { display: grid; grid-template-columns: 6.5rem 1fr; align-items: baseline; border-bottom: 1px solid var(--color-linen); padding: 10px 0; font-size: 14px; }
-  .row2 dt { color: var(--color-caption); }
-  .note { display: block; margin-top: 2px; font-size: 13px; color: var(--color-caption); }
-  .dot { width: 9px; height: 9px; border-radius: 999px; background: var(--color-caption); align-self: center; }
-  #open-now[data-open='true'] .dot { background: #2F8F5B; }
-  #open-now[data-open='true'] .state { color: #23744A; }
   .fit[data-mark='no'] .mark, .fit[data-mark='unknown'] .mark { color: var(--color-caption); }
 </style>
-<script>
-  import { openStatus } from '../lib/open-now';
-  const el = document.getElementById('open-now');
-  if (el) {
-    const draw = () => {
-      const s = openStatus(JSON.parse(el.dataset.hours!));
-      el.dataset.open = String(s.open);
-      el.querySelector('.state')!.textContent = s.open ? '지금 열었어요' : '지금은 닫혀 있어요';
-      el.querySelector('.when')!.textContent = `${s.text} · 공휴일은 따로 확인하세요`;
-    };
-    draw();
-    setInterval(draw, 60_000);
-  }
-</script>

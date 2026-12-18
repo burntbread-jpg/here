@@ -1,0 +1,61 @@
+---
+// '멋' 장소의 지금 볼 수 있는 것: 전시마다 남은 날을 한국 날짜로 계산해 진행 중·곧 시작·지난 전시로 나눈다.
+// 빌드한 날 기준으로 먼저 그리고, 브라우저에서 오늘 날짜로 다시 나눈다(배포가 늦어도 맞게).
+import type { Style } from '../lib/data';
+import { exhibitState, rangeText } from '../lib/exhibit';
+interface Props { style: Style }
+const { style } = Astro.props;
+const list = style.exhibits.toSorted((a, b) => (a.start < b.start ? -1 : 1));
+const groups = [['now', '지금 하는 전시'], ['soon', '곧 시작해요'], ['past', '지난 전시']] as const;
+---
+<section id="exhibits" class="mt-14" data-exhibits={JSON.stringify(list.map(({ start, end }) => ({ start, end })))}>
+  <h2 class="display text-[26px]">지금 볼 수 있는 것</h2>
+  {groups.map(([g, title]) => (
+    <div class="group mt-6" data-group={g}>
+      {g === 'past'
+        ? <details><summary class="cursor-pointer text-[14px] text-[var(--color-caption)]">{title} <span class="count"></span></summary><ul class="items mt-3 border-t border-[var(--color-linen)]"></ul></details>
+        : <><h3 class="text-[13px] text-[var(--color-caption)]">{title}</h3><ul class="items mt-2 border-t border-[var(--color-ink)]"></ul></>}
+    </div>
+  ))}
+  <template id="exhibit-items">
+    {list.map((e, i) => {
+      const s = exhibitState(e);
+      return (
+        <li class="exhibit border-b border-[var(--color-linen)] py-4" data-i={i} data-state={s.state}>
+          <p class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <a href={e.url} target="_blank" rel="noopener" class="text-[17px] font-semibold leading-snug hover:underline">{e.title}</a>
+            <span class="badge num text-[13px]">{s.text}</span>
+          </p>
+          <p class="mt-1 text-[13px] text-[var(--color-caption)]">{e.hall} · <span class="num">{rangeText(e)}</span></p>
+          <p class="mt-1.5 text-[14px]">{e.price}</p>
+          {e.note && <p class="mt-1 text-[13px] leading-relaxed text-[var(--color-caption)]">{e.note}</p>}
+        </li>
+      );
+    })}
+  </template>
+</section>
+<style>
+  .exhibit[data-state='now'] .badge { color: #23744A; font-weight: 600; }
+  .exhibit[data-state='soon'] .badge { color: var(--color-ink); }
+  .exhibit[data-state='past'] { opacity: .7; }
+  .group:not(:has(li)) { display: none; }
+</style>
+<script>
+  import { exhibitState } from '../lib/exhibit';
+  const root = document.getElementById('exhibits');
+  if (root) {
+    const dates = JSON.parse(root.dataset.exhibits!);
+    const items = [...(root.querySelector<HTMLTemplateElement>('#exhibit-items')!.content.children)] as HTMLElement[];
+    const draw = () => {
+      for (const li of items) {
+        const s = exhibitState(dates[Number(li.dataset.i)]);
+        li.dataset.state = s.state;
+        li.querySelector('.badge')!.textContent = s.text;
+        root.querySelector(`[data-group="${s.state}"] .items`)!.append(li);
+      }
+      const past = root.querySelectorAll('[data-group="past"] li').length;
+      root.querySelector('[data-group="past"] .count')!.textContent = past ? `${past}개` : '';
+    };
+    draw();
+  }
+</script>

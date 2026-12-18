@@ -1,0 +1,23 @@
+---
+// '멋' 장소의 한눈 정보: 종류, 지금 열었나, 운영 시간, 입장, 지도 평점
+import type { Style } from '../lib/data';
+import MapRatings from './MapRatings.astro';
+import OpenNow from './OpenNow.astro';
+interface Props { style: Style }
+const { style } = Astro.props;
+---
+<section class="mt-8" aria-label="운영 시간과 평점">
+  <p class="text-[14px]"><strong class="font-semibold">{style.kindLabel}</strong></p>
+  {style.notice && <p class="mt-3 border-l-2 border-[var(--color-ink)] pl-3 text-[14px] leading-relaxed">{style.notice}</p>}
+  <OpenNow hours={style.hours} closed={style.closed} closedNote={style.closedNote} phone={style.phone} />
+  <dl class="-mt-6 mb-6">
+    <div class="row2"><dt>입장</dt><dd><strong class="font-semibold">{style.admission.text}</strong><span class="note">{style.admission.note}</span></dd></div>
+  </dl>
+  <MapRatings ratings={style.ratings} />
+  <p class="mt-3 text-[12.5px] text-[var(--color-caption)]">{style.checked.replaceAll('-', '. ')} 확인. 평점과 운영 시간은 자동으로 바뀌지 않습니다.</p>
+</section>
+<style>
+  .row2 { display: grid; grid-template-columns: 6.5rem 1fr; align-items: baseline; border-bottom: 1px solid var(--color-linen); padding: 10px 0; font-size: 14px; }
+  .row2 dt { color: var(--color-caption); }
+  .note { display: block; margin-top: 2px; font-size: 13px; color: var(--color-caption); }
+</style>

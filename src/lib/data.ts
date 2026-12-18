@@ -61,6 +61,22 @@ export interface Read {
   basis: string;
 }
 
+/** '멋' 장소(갤러리·편집숍·건축)에 붙는 정보. 전시는 기간만 적으면 진행 중·곧 시작·지난 전시가 날짜로 나뉜다. */
+export interface Exhibit { title: string; hall: string; start: string; end: string; price: string; url: string; note?: string } // 날짜 YYYY-MM-DD
+export interface Style {
+  checked: string;
+  kind: 'gallery' | 'shop' | 'space'; kindLabel: string;
+  notice?: string;                                  // 공사·임시 휴관처럼 먼저 알아야 할 것
+  phone?: string;
+  hours: Hours[]; closed: string; closedNote?: string;
+  admission: { text: string; note: string };
+  ratings: MapRating[];
+  exhibits: Exhibit[];
+  facts: { label: string; value: string; note?: string }[];
+  links: { label: string; url: string }[];
+  basis: string;
+}
+
 export interface Place {
   id: string; title: string; body?: string | null;
   primary: CategoryId; secondary: CategoryId[]; tags: string[];
@@ -70,7 +86,7 @@ export interface Place {
   author: string;          // 표시 이름(이메일 아님)
   date: string;            // 다녀온 날 YYYY-MM-DD
   course?: string; order?: number;
-  food?: Food; stay?: Stay; walk?: Walk; read?: Read;
+  food?: Food; stay?: Stay; walk?: Walk; read?: Read; style?: Style;
 }
 export interface Course { id: string; title: string; author: string; date: string }
 export interface Dataset { places: Place[]; courses: Course[]; source: 'supabase' | 'sample' }
@@ -114,5 +130,5 @@ async function fromSupabase(url: string, key: string): Promise<Dataset> {
   return { places, courses, source: 'supabase' };
 }
 
-/** 지도·목록에서 쓰는 가벼운 형태(본문·맛·잠·길·책 정보 제외) */
-export const slim = ({ body: _b, food: _f, stay: _s, walk: _w, read: _r, ...rest }: Place) => rest;
+/** 지도·목록에서 쓰는 가벼운 형태(본문·맛·잠·길·책·멋 정보 제외) */
+export const slim = ({ body: _b, food: _f, stay: _s, walk: _w, read: _r, style: _st, ...rest }: Place) => rest;
