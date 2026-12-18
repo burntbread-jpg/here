@@ -129,6 +129,7 @@ export interface Place {
   author: string;          // 표시 이름(이메일 아님)
   date: string;            // 다녀온 날 YYYY-MM-DD
   course?: string; order?: number;
+  courseAt?: [number, number];   // 코스 선에서 쓸 지점 [lng, lat]. 길처럼 위치가 넓은 곳은 출발점을 적는다. 없으면 lng/lat
   food?: Food; stay?: Stay; walk?: Walk; read?: Read; style?: Style; play?: Play; life?: Life; care?: Care;
 }
 export interface Course { id: string; title: string; author: string; date: string }

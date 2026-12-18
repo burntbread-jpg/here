@@ -5,6 +5,8 @@ import { PLACES, COURSES, CAT, syllableChip, type Place, loadData } from './plac
 
 
 export async function initCourseMap() {
+  // 코스 선과 번호는 courseAt(출발점 등)이 있으면 그 지점에 둔다
+  const at = (p: Place): [number, number] => p.courseAt ?? [p.lng, p.lat];
   const [regions] = await Promise.all([loadRegions(), loadData()]);
   const isMobile = matchMedia('(max-width: 767.98px)').matches;
   const padding = isMobile ? { top: 120, bottom: 200, left: 24, right: 24 } : { top: 140, bottom: 60, left: 420, right: 60 };
@@ -21,7 +23,7 @@ export async function initCourseMap() {
     return { type: 'FeatureCollection', features: COURSES.map((c) => {
       const ps = stops.filter((p) => p.course === c.id).sort((a, b) => a.order! - b.order!);
       // 정류장이 하나뿐인 코스는 선 없이 점만 보인다
-      return { type: 'Feature', properties: { k: c.id, active: c.id === activeCourse }, geometry: { type: 'LineString', coordinates: ps.length > 1 ? ps.map((p) => [p.lng, p.lat]) : [] } };
+      return { type: 'Feature', properties: { k: c.id, active: c.id === activeCourse }, geometry: { type: 'LineString', coordinates: ps.length > 1 ? ps.map(at) : [] } };
     }) };
   }
 
@@ -42,13 +44,13 @@ export async function initCourseMap() {
       el.setAttribute('aria-label', `${p.title}, ${CAT[p.primary].en}`);
       // 선택된 코스의 정류장을 누르면 장소 상세로, 다른 코스면 그 코스를 고른다
       el.onclick = (e) => { e.stopPropagation(); if (p.course === activeCourse) location.href = `/place/${p.id}`; else setCourse(p.course!, false); };
-      stopMarkers.push({ p, m: new maplibregl.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(map) });
+      stopMarkers.push({ p, m: new maplibregl.Marker({ element: el }).setLngLat(at(p)).addTo(map) });
     }
     setCourse(activeCourse, false);
     map.fitBounds(bounds(want ? stops.filter((p) => p.course === activeCourse) : stops.filter((p) => p.sido === '서울특별시')), { padding, duration: 0, maxZoom: 14 });
   });
 
-  function bounds(ps: Place[]) { const b = new maplibregl.LngLatBounds(); ps.forEach((p) => b.extend([p.lng, p.lat])); return b; }
+  function bounds(ps: Place[]) { const b = new maplibregl.LngLatBounds(); ps.forEach((p) => b.extend(at(p))); return b; }
 
   function applyStyle() {
     (map.getSource('links') as maplibregl.GeoJSONSource).setData(links());
