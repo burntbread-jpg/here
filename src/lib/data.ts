@@ -33,7 +33,7 @@ export interface Stay {
 }
 
 /** '길' 장소에만 붙는 정보. 경로 좌표는 public/geo/walks/ 의 GeoJSON 에 따로 둔다(OpenStreetMap, ODbL). */
-export interface WalkStop { name: string; short?: string; at: number; lng: number; lat: number; note?: string } // at: 시작점에서 걸은 거리(m)
+export interface WalkStop { name: string; short?: string; at: number; lng: number; lat: number; note?: string; place?: string } // place: 이 지점이 HERE 장소면 그 id // at: 시작점에서 걸은 거리(m)
 export interface Walk {
   checked: string; geo: string;                     // 경로 파일 주소
   length: number;                                   // 편도 m
@@ -46,6 +46,21 @@ export interface Walk {
   basis: string;
 }
 
+/** '책' 장소(서점·도서관·북카페)에 붙는 정보. 목적별 판단은 근거를 why 에 적는다. */
+export interface Hours { days: number[]; open: string; close: string }   // days: 0=일 … 6=토, 시각은 'HH:MM'
+export interface Read {
+  checked: string;
+  kind: 'library' | 'bookstore' | 'bookcafe'; kindLabel: string;
+  phone?: string;
+  hours: Hours[]; closed: string; closedNote?: string;
+  ratings: MapRating[];
+  fits: { purpose: 'read' | 'work' | 'browse' | 'kids' | 'meet'; label: string; mark: 'good' | 'some' | 'no' | 'unknown'; why: string }[];
+  facts: { label: string; value: string; note?: string }[];
+  programs: { title: string; note?: string }[];   // 확인한 달의 것만
+  links: { label: string; url: string }[];
+  basis: string;
+}
+
 export interface Place {
   id: string; title: string; body?: string | null;
   primary: CategoryId; secondary: CategoryId[]; tags: string[];
@@ -55,7 +70,7 @@ export interface Place {
   author: string;          // 표시 이름(이메일 아님)
   date: string;            // 다녀온 날 YYYY-MM-DD
   course?: string; order?: number;
-  food?: Food; stay?: Stay; walk?: Walk;
+  food?: Food; stay?: Stay; walk?: Walk; read?: Read;
 }
 export interface Course { id: string; title: string; author: string; date: string }
 export interface Dataset { places: Place[]; courses: Course[]; source: 'supabase' | 'sample' }
@@ -99,5 +114,5 @@ async function fromSupabase(url: string, key: string): Promise<Dataset> {
   return { places, courses, source: 'supabase' };
 }
 
-/** 지도·목록에서 쓰는 가벼운 형태(본문·맛·잠·길 정보 제외) */
-export const slim = ({ body: _b, food: _f, stay: _s, walk: _w, ...rest }: Place) => rest;
+/** 지도·목록에서 쓰는 가벼운 형태(본문·맛·잠·길·책 정보 제외) */
+export const slim = ({ body: _b, food: _f, stay: _s, walk: _w, read: _r, ...rest }: Place) => rest;

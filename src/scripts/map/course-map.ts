@@ -20,7 +20,8 @@ export async function initCourseMap() {
   function links(): GeoJSON.FeatureCollection {
     return { type: 'FeatureCollection', features: COURSES.map((c) => {
       const ps = stops.filter((p) => p.course === c.id).sort((a, b) => a.order! - b.order!);
-      return { type: 'Feature', properties: { k: c.id, active: c.id === activeCourse }, geometry: { type: 'LineString', coordinates: ps.map((p) => [p.lng, p.lat]) } };
+      // 정류장이 하나뿐인 코스는 선 없이 점만 보인다
+      return { type: 'Feature', properties: { k: c.id, active: c.id === activeCourse }, geometry: { type: 'LineString', coordinates: ps.length > 1 ? ps.map((p) => [p.lng, p.lat]) : [] } };
     }) };
   }
 

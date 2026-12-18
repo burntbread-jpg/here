@@ -11,7 +11,7 @@ const { walk } = Astro.props;
     {walk.stops.map((s, i) => (
       <li class="grid grid-cols-[2rem_1fr_auto] items-baseline border-b border-[var(--color-linen)] py-3 text-[14px]">
         <span class="num text-[12px] text-[var(--color-caption)]">{i + 1}</span>
-        <span><strong class="text-[15px] font-semibold">{s.name}</strong>{s.note && <span class="mt-0.5 block text-[13px] leading-relaxed text-[var(--color-caption)]">{s.note}</span>}</span>
+        <span>{s.place ? <a href={`/place/${s.place}`} class="text-[15px] font-semibold underline underline-offset-2">{s.name}</a> : <strong class="text-[15px] font-semibold">{s.name}</strong>}{s.note && <span class="mt-0.5 block text-[13px] leading-relaxed text-[var(--color-caption)]">{s.note}</span>}</span>
         <span class="num pl-3 text-[13px] text-[var(--color-caption)]">{i ? kmText(s.at) : '출발'}</span>
       </li>
     ))}

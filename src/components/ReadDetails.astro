@@ -1,0 +1,27 @@
+---
+// '책' 장소의 공간·이용 안내와 지금 하는 프로그램
+import type { Read } from '../lib/data';
+interface Props { read: Read }
+const { read } = Astro.props;
+---
+<section class="mt-14">
+  <h2 class="display text-[26px]">가기 전에</h2>
+  <dl class="mt-5 border-t border-[var(--color-ink)]">
+    {read.facts.map((f) => (
+      <div class="grid grid-cols-[6.5rem_1fr] items-baseline border-b border-[var(--color-linen)] py-3 text-[14px]">
+        <dt class="text-[var(--color-caption)]">{f.label}</dt>
+        <dd><strong class="font-semibold">{f.value}</strong>{f.note && <span class="mt-0.5 block text-[13px] leading-relaxed text-[var(--color-caption)]">{f.note}</span>}</dd>
+      </div>
+    ))}
+  </dl>
+</section>
+{read.programs.length > 0 && (
+  <section class="mt-14">
+    <h2 class="display text-[26px]">요즘 하는 것</h2>
+    <ul class="mt-5 border-t border-[var(--color-ink)]">
+      {read.programs.map((p) => <li class="border-b border-[var(--color-linen)] py-3 text-[14px]"><strong class="font-semibold">{p.title}</strong>{p.note && <span class="mt-0.5 block text-[13px] text-[var(--color-caption)]">{p.note}</span>}</li>)}
+    </ul>
+  </section>
+)}
+<p class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">{read.links.map((l) => <a href={l.url} target="_blank" rel="noopener" class="underline underline-offset-2">{l.label} ↗</a>)}</p>
+<p class="mt-3 text-[12.5px] leading-relaxed text-[var(--color-caption)]">{read.basis}</p>
