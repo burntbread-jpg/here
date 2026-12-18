@@ -105,6 +105,21 @@ export interface Life {
   basis: string;
 }
 
+/** '몸' 장소(병원·약국·보건소·운동 시설)에 붙는 정보. 공식 안내만 쓴다. 접수 시간은 오전·오후처럼 나눠 적으면 점심·마감이 계산된다. */
+export interface CareService { name: string; where: string; hours: Hours[]; booking: string; who: string; cost: string; bring: string[]; phone?: string; note?: string; url: string }
+export interface Care {
+  checked: string;
+  kind: 'clinic' | 'pharmacy' | 'public' | 'fitness'; kindLabel: string;
+  caution: string;
+  phone: string;
+  hours: Hours[]; closed: string;
+  services: CareService[];
+  ratings: MapRating[];
+  facts: { label: string; value: string; note?: string; url?: string }[];
+  links: { label: string; url: string }[];
+  basis: string;
+}
+
 export interface Place {
   id: string; title: string; body?: string | null;
   primary: CategoryId; secondary: CategoryId[]; tags: string[];
@@ -114,7 +129,7 @@ export interface Place {
   author: string;          // 표시 이름(이메일 아님)
   date: string;            // 다녀온 날 YYYY-MM-DD
   course?: string; order?: number;
-  food?: Food; stay?: Stay; walk?: Walk; read?: Read; style?: Style; play?: Play; life?: Life;
+  food?: Food; stay?: Stay; walk?: Walk; read?: Read; style?: Style; play?: Play; life?: Life; care?: Care;
 }
 export interface Course { id: string; title: string; author: string; date: string }
 export interface Dataset { places: Place[]; courses: Course[]; source: 'supabase' | 'sample' }
@@ -158,5 +173,5 @@ async function fromSupabase(url: string, key: string): Promise<Dataset> {
   return { places, courses, source: 'supabase' };
 }
 
-/** 지도·목록에서 쓰는 가벼운 형태(본문·맛·잠·길·책·멋·흥·삶 정보 제외) */
-export const slim = ({ body: _b, food: _f, stay: _s, walk: _w, read: _r, style: _st, play: _pl, life: _li, ...rest }: Place) => rest;
+/** 지도·목록에서 쓰는 가벼운 형태(본문·맛·잠·길·책·멋·흥·삶·몸 정보 제외) */
+export const slim = ({ body: _b, food: _f, stay: _s, walk: _w, read: _r, style: _st, play: _pl, life: _li, care: _ca, ...rest }: Place) => rest;

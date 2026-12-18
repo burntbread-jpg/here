@@ -1,0 +1,56 @@
+---
+// '몸' 장소의 무엇 때문에 가나요? 목적을 고르면 접수 시간, 대상, 비용, 준비물, 예약을 보여 준다.
+// 지금 접수할 수 있는지는 CareFacts 의 스크립트가 [data-sessions] 를 모두 그려 준다.
+import type { Care } from '../lib/data';
+import { hoursRows } from '../lib/open-now';
+interface Props { care: Care }
+const { care } = Astro.props;
+---
+<section id="care-pick" class="mt-14">
+  <h2 class="display text-[26px]">무엇 때문에 가나요?</h2>
+  <div class="mt-5 flex flex-wrap gap-2" role="radiogroup" aria-label="방문 목적">
+    {care.services.map((s, i) => (
+      <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-i={i} class="chip rounded-full border border-[var(--color-ink)] px-3.5 py-1.5 text-[14px]">{s.name}</button>
+    ))}
+  </div>
+  {care.services.map((s, i) => (
+    <div class="pick mt-5 border-t border-[var(--color-ink)] pt-4" data-i={i} hidden={i !== 0}>
+      <p class="text-[13px] text-[var(--color-caption)]">{s.where}</p>
+      <div class="mt-1" data-sessions={JSON.stringify(s.hours)}>
+        <p class="flex items-baseline gap-2.5"><span class="dot" aria-hidden="true"></span><strong class="title text-[17px] font-semibold"></strong></p>
+        <p class="text pl-[19px] text-[14px]"></p>
+      </div>
+      <dl class="mt-3 border-t border-[var(--color-linen)]">
+        <div class="row2"><dt>접수</dt><dd class="num">{hoursRows(s.hours).map((r) => <span class="block">{r.days} {r.time}</span>)}</dd></div>
+        <div class="row2"><dt>예약</dt><dd><strong class="font-semibold">{s.booking}</strong></dd></div>
+        <div class="row2"><dt>대상</dt><dd>{s.who}</dd></div>
+        <div class="row2"><dt>비용</dt><dd>{s.cost}</dd></div>
+        <div class="row2"><dt>준비물</dt><dd><ul>{s.bring.map((b) => <li class="pl-3 -indent-3">· {b}</li>)}</ul></dd></div>
+        {s.phone && <div class="row2"><dt>문의</dt><dd><a href={`tel:${s.phone}`} class="num underline underline-offset-2">{s.phone}</a></dd></div>}
+      </dl>
+      {s.note && <p class="mt-3 text-[13px] leading-relaxed text-[var(--color-caption)]">{s.note}</p>}
+      <a href={s.url} target="_blank" rel="noopener" class="mt-2 inline-block text-[13px] underline underline-offset-2">보건소 안내 원문 ↗</a>
+    </div>
+  ))}
+</section>
+<style>
+  .chip[aria-checked='true'] { background: var(--color-ink); color: var(--color-paper); }
+  .row2 { display: grid; grid-template-columns: 5rem 1fr; align-items: baseline; border-bottom: 1px solid var(--color-linen); padding: 8px 0; font-size: 14px; }
+  .row2 dt { color: var(--color-caption); }
+  .dot { width: 9px; height: 9px; border-radius: 999px; background: var(--color-caption); align-self: center; flex: none; }
+  [data-state='open'] > p > .dot { background: #2F8F5B; }
+  [data-state='open'] .title { color: #23744A; }
+  [data-state='closing'] > p > .dot, [data-state='break'] > p > .dot { background: #C27C0E; }
+  [data-state='closing'] .title { color: #9A5F00; }
+</style>
+<script>
+  const root = document.getElementById('care-pick');
+  if (root) {
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('.chip')];
+    const picks = [...root.querySelectorAll<HTMLElement>('.pick')];
+    chips.forEach((c) => c.addEventListener('click', () => {
+      chips.forEach((x) => x.setAttribute('aria-checked', String(x === c)));
+      picks.forEach((p) => (p.hidden = p.dataset.i !== c.dataset.i));
+    }));
+  }
+</script>

@@ -21,6 +21,9 @@ import PlayDetails from '../../components/PlayDetails.astro';
 import LifeFacts from '../../components/LifeFacts.astro';
 import LifePicker from '../../components/LifePicker.astro';
 import LifeDetails from '../../components/LifeDetails.astro';
+import CareFacts from '../../components/CareFacts.astro';
+import CarePicker from '../../components/CarePicker.astro';
+import CareDetails from '../../components/CareDetails.astro';
 import { CAT, ATTRIBUTE_TAGS } from '../../data/categories';
 import { getData, type Place } from '../../lib/data';
 import { thumbStyle } from '../../scripts/map/places';
@@ -69,6 +72,7 @@ const isSample = source === 'sample' && !p.body;
         {p.style && <StyleFacts style={p.style} />}
         {p.play && <PlayFacts play={p.play} />}
         {p.life && <LifeFacts life={p.life} />}
+        {p.care && <CareFacts care={p.care} />}
         {p.read && <ReadFacts read={p.read} />}
         {p.walk && <WalkFacts walk={p.walk} ink={c.ink} tint={c.tint} />}
 
@@ -90,6 +94,7 @@ const isSample = source === 'sample' && !p.body;
         {p.stay && <StayDetails stay={p.stay} />}
         {p.read && <ReadDetails read={p.read} />}
         {p.play && <PlayDetails play={p.play} />}
+        {p.care && <><CarePicker care={p.care} /><CareDetails care={p.care} /></>}
         {p.life && <><LifePicker life={p.life} /><LifeDetails life={p.life} /></>}
         {p.style && <><Exhibits style={p.style} /><StyleDetails style={p.style} /></>}
         {p.walk && <><WalkPicker walk={p.walk} /><WalkDetails walk={p.walk} /></>}
