@@ -16,6 +16,8 @@ import ReadDetails from '../../components/ReadDetails.astro';
 import StyleFacts from '../../components/StyleFacts.astro';
 import Exhibits from '../../components/Exhibits.astro';
 import StyleDetails from '../../components/StyleDetails.astro';
+import PlayFacts from '../../components/PlayFacts.astro';
+import PlayDetails from '../../components/PlayDetails.astro';
 import { CAT, ATTRIBUTE_TAGS } from '../../data/categories';
 import { getData, type Place } from '../../lib/data';
 import { thumbStyle } from '../../scripts/map/places';
@@ -62,6 +64,7 @@ const isSample = source === 'sample' && !p.body;
         {p.food && <FoodFacts food={p.food} />}
         {p.stay && <StayFacts stay={p.stay} />}
         {p.style && <StyleFacts style={p.style} />}
+        {p.play && <PlayFacts play={p.play} />}
         {p.read && <ReadFacts read={p.read} />}
         {p.walk && <WalkFacts walk={p.walk} ink={c.ink} tint={c.tint} />}
 
@@ -82,6 +85,7 @@ const isSample = source === 'sample' && !p.body;
         {p.food && <MenuPicker food={p.food} />}
         {p.stay && <StayDetails stay={p.stay} />}
         {p.read && <ReadDetails read={p.read} />}
+        {p.play && <PlayDetails play={p.play} />}
         {p.style && <><Exhibits style={p.style} /><StyleDetails style={p.style} /></>}
         {p.walk && <><WalkPicker walk={p.walk} /><WalkDetails walk={p.walk} /></>}
       </article>

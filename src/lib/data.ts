@@ -77,6 +77,21 @@ export interface Style {
   basis: string;
 }
 
+/** '흥' 장소(공연·축제·놀거리·볼거리)에 붙는 정보. 시간표를 적으면 다음 회차와 쉬는 철이 한국 시각으로 계산된다. */
+export interface Play {
+  checked: string;
+  kind: 'show' | 'event' | 'activity' | 'venue'; kindLabel: string;
+  phone?: string;
+  showtime: import('./showtime').Showtime;
+  seasonNote: string;
+  cost: { text: string; note?: string };
+  ratings: MapRating[];
+  facts: { label: string; value: string; note?: string }[];
+  nearby: { name: string; why: string; place?: string }[];   // place: 이 사이트의 장소 id
+  links: { label: string; url: string }[];
+  basis: string;
+}
+
 export interface Place {
   id: string; title: string; body?: string | null;
   primary: CategoryId; secondary: CategoryId[]; tags: string[];
@@ -86,7 +101,7 @@ export interface Place {
   author: string;          // 표시 이름(이메일 아님)
   date: string;            // 다녀온 날 YYYY-MM-DD
   course?: string; order?: number;
-  food?: Food; stay?: Stay; walk?: Walk; read?: Read; style?: Style;
+  food?: Food; stay?: Stay; walk?: Walk; read?: Read; style?: Style; play?: Play;
 }
 export interface Course { id: string; title: string; author: string; date: string }
 export interface Dataset { places: Place[]; courses: Course[]; source: 'supabase' | 'sample' }
@@ -130,5 +145,5 @@ async function fromSupabase(url: string, key: string): Promise<Dataset> {
   return { places, courses, source: 'supabase' };
 }
 
-/** 지도·목록에서 쓰는 가벼운 형태(본문·맛·잠·길·책·멋 정보 제외) */
-export const slim = ({ body: _b, food: _f, stay: _s, walk: _w, read: _r, style: _st, ...rest }: Place) => rest;
+/** 지도·목록에서 쓰는 가벼운 형태(본문·맛·잠·길·책·멋·흥 정보 제외) */
+export const slim = ({ body: _b, food: _f, stay: _s, walk: _w, read: _r, style: _st, play: _pl, ...rest }: Place) => rest;

@@ -1,0 +1,63 @@
+---
+// '흥' 장소의 한눈 정보: 종류, 다음 회차(쉬는 철 포함), 시간표, 비용, 지도 평점
+import type { Play } from '../lib/data';
+import MapRatings from './MapRatings.astro';
+import { nextShow, seasonText } from '../lib/showtime';
+interface Props { play: Play }
+const { play } = Astro.props;
+const s = play.showtime;
+const first = nextShow(s);
+const MON = (ms: number[]) => { const a = [...ms].sort((x, y) => x - y); return a.length > 2 && a.every((m, i) => !i || a[i - 1] + 1 === m) ? `${a[0]}~${a.at(-1)}월` : a.map((m) => `${m}월`).join('·'); };
+---
+<section class="mt-8" aria-label="다음 회차와 평점">
+  <p class="text-[14px]"><strong class="font-semibold">{play.kindLabel}</strong></p>
+  <div id="next-show" class="mt-4 border border-[var(--color-ink)] px-4 py-4" data-showtime={JSON.stringify(s)} data-state={first.state} aria-live="polite">
+    <p class="flex items-baseline gap-2.5"><span class="dot" aria-hidden="true"></span><strong class="title text-[19px] font-semibold">{first.title}</strong></p>
+    <p class="text text-[15px] mt-1 pl-[19px]">{first.text}</p>
+    <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[var(--color-linen)] pt-3 text-[13px] text-[var(--color-caption)]">
+      <label for="show-at">다른 때로 보기</label>
+      <input id="show-at" type="datetime-local" class="num border border-[var(--color-linen)] bg-transparent px-2 py-1 text-[13px] text-[var(--color-ink)]" />
+      <button type="button" id="show-now" class="underline underline-offset-2" hidden>지금으로</button>
+    </div>
+  </div>
+  <dl class="mt-3 mb-6">
+    <div class="row2"><dt>하는 철</dt><dd><strong class="font-semibold">{seasonText(s)}</strong><span class="note">{play.seasonNote}</span></dd></div>
+    {s.sets.map((x) => <div class="row2"><dt>{MON(x.months)}</dt><dd class="num">{x.times.join(' · ')}<span class="note">회마다 {s.length}분</span></dd></div>)}
+    <div class="row2"><dt>비용</dt><dd><strong class="font-semibold">{play.cost.text}</strong>{play.cost.note && <span class="note">{play.cost.note}</span>}</dd></div>
+    {play.phone && <div class="row2"><dt>문의</dt><dd><a href={`tel:${play.phone}`} class="num underline underline-offset-2">{play.phone}</a></dd></div>}
+  </dl>
+  <MapRatings ratings={play.ratings} />
+  <p class="mt-3 text-[12.5px] text-[var(--color-caption)]">{play.checked.replaceAll('-', '. ')} 확인. 평점과 시간표는 자동으로 바뀌지 않습니다.</p>
+</section>
+<style>
+  .row2 { display: grid; grid-template-columns: 6.5rem 1fr; align-items: baseline; border-bottom: 1px solid var(--color-linen); padding: 10px 0; font-size: 14px; }
+  .row2 dt { color: var(--color-caption); }
+  .note { display: block; margin-top: 2px; font-size: 13px; color: var(--color-caption); }
+  .dot { width: 9px; height: 9px; border-radius: 999px; background: var(--color-caption); align-self: center; flex: none; }
+  #next-show[data-state='on'] .dot, #next-show[data-state='today'] .dot { background: #2F8F5B; }
+  #next-show[data-state='on'] .title { color: #23744A; }
+</style>
+<script>
+  import { nextShow, fromSeoul, seoulParts } from '../lib/showtime';
+  const box = document.getElementById('next-show');
+  if (box) {
+    const s = JSON.parse(box.dataset.showtime!);
+    const input = box.querySelector<HTMLInputElement>('#show-at')!;
+    const reset = box.querySelector<HTMLButtonElement>('#show-now')!;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const nowValue = () => { const t = seoulParts(); return `${t.y}-${pad(t.m)}-${pad(t.d)}T${pad(Math.floor(t.min / 60))}:${pad(t.min % 60)}`; };
+    let picked = false;
+    const draw = () => {
+      const r = nextShow(s, picked && input.value ? fromSeoul(input.value) : new Date());
+      box.dataset.state = r.state;
+      box.querySelector('.title')!.textContent = r.title;
+      box.querySelector('.text')!.textContent = r.text;
+      reset.hidden = !picked;
+      if (!picked) input.value = nowValue();
+    };
+    input.addEventListener('input', () => { picked = true; draw(); });
+    reset.addEventListener('click', () => { picked = false; draw(); });
+    draw();
+    setInterval(() => { if (!picked) draw(); }, 30_000);
+  }
+</script>
