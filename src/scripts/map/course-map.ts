@@ -67,7 +67,7 @@ export async function initCourseMap() {
     const ps = stops.filter((p) => p.course === c.id);
     return `<li><button type="button" data-course="${c.id}" class="course w-full rounded-2xl p-3 text-left">
       <span class="flex items-baseline justify-between gap-2"><span class="display text-[19px]">${c.title}</span><span class="num text-[12px] text-[var(--color-caption)]">${ps.length}곳</span></span>
-      <span class="mt-0.5 block text-[12.5px] text-[var(--color-ink-3)]">${ps[0].sido} · ${c.date.replaceAll('-', '.')} · ${c.author}</span>
+      <span class="mt-0.5 block text-[12.5px] text-[var(--color-ink-3)]">${[ps[0].sido, c.date.replaceAll('-', '.'), c.author].filter(Boolean).join(' · ')}</span>
       <span class="mt-2.5 flex items-center gap-1">${ps.map((p, i) => `${i ? '<span class="h-px w-2 bg-[var(--color-line)]"></span>' : ''}${syllableChip(p.primary)}`).join('')}</span>
     </button></li>`;
   }).join('');

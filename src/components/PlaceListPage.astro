@@ -22,7 +22,7 @@ const title = c ? `${c.syllable} — ${c.meaning}` : '모든 곳';
         <h1 class="display text-[40px] leading-[1.1] sm:text-[56px]">
           {c ? <><span class="cat-text" style={`--ink:${c.ink}`}>{c.syllable}</span><span class="text-[var(--color-caption)]"> — </span>{c.meaning}</> : title}
         </h1>
-        <p class="mt-4 text-[15px] text-[var(--color-caption)]">{c ? `${c.en} · ${c.examples}` : '지도에 찍은 모든 장소'} · <span class="num">{places.length}</span>곳{source === 'sample' && ' · 샘플 데이터'}</p>
+        <p class="mt-4 text-[15px] text-[var(--color-caption)]">{c ? `${c.en} · ${c.examples}` : '지도에 찍은 모든 장소'} · <span class="num">{places.length}</span>곳{source === 'sample' && ' · DB 연결 전'}</p>
       </div>
       <nav aria-label="분류" class="flex flex-wrap gap-1.5 lg:justify-end">
         <a href="/places" class="catnav" aria-current={!cat ? 'page' : undefined}><span class="eyebrow !tracking-[0.06em]">All</span></a>
@@ -43,7 +43,7 @@ const title = c ? `${c.syllable} — ${c.meaning}` : '모든 곳';
           {sidos.map((s) => <option value={s}>{s}</option>)}
         </select>
       </label>
-      <p class="text-[13px] text-[var(--color-caption)]"><span id="shown" class="num">{places.length}</span>곳 · 최근 다녀온 순</p>
+      <p class="text-[13px] text-[var(--color-caption)]"><span id="shown" class="num">{places.length}</span>곳 · {places.some((p) => p.date) ? '최근 다녀온 순' : '가나다순'}</p>
     </div>
 
     {places.length
