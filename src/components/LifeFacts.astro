@@ -1,0 +1,52 @@
+---
+// '삶' 장소의 한눈 정보: 종류, 구역별로 지금 열었나, 결제, 지도 평점
+import type { Life } from '../lib/data';
+import MapRatings from './MapRatings.astro';
+import { hoursRows } from '../lib/open-now';
+interface Props { life: Life }
+const { life } = Astro.props;
+---
+<section class="mt-8" aria-label="구역별 운영 시간과 평점">
+  <p class="text-[14px]"><strong class="font-semibold">{life.kindLabel}</strong></p>
+  <ul class="mt-3 border-t border-[var(--color-ink)]">
+    {life.sections.map((s) => (
+      <li class="sec border-b border-[var(--color-linen)] py-3" data-sec={s.id} data-hours={JSON.stringify(s.hours)}>
+        <p class="flex flex-wrap items-baseline justify-between gap-x-3">
+          <strong class="text-[16px] font-semibold">{s.name}</strong>
+          <span class="flex items-baseline gap-2 text-[14px]"><span class="dot" aria-hidden="true"></span><span class="state font-semibold">운영 시간</span></span>
+        </p>
+        <p class="when mt-0.5 text-right text-[13px] text-[var(--color-caption)]"></p>
+        <dl class="mt-1.5 text-[13.5px]">
+          {hoursRows(s.hours).map((r) => <div class="row2"><dt>{r.days}</dt><dd class="num">{r.time}</dd></div>)}
+          <div class="row2"><dt>쉬는 날</dt><dd>{s.closed}</dd></div>
+          <div class="row2"><dt>결제</dt><dd>{s.pay}</dd></div>
+          {s.phone && <div class="row2"><dt>문의</dt><dd><a href={`tel:${s.phone}`} class="num underline underline-offset-2">{s.phone}</a></dd></div>}
+        </dl>
+      </li>
+    ))}
+  </ul>
+  <p class="mt-2 mb-6 text-[12.5px] text-[var(--color-caption)]">공휴일과 명절에는 일찍 닫거나 쉴 수 있어요.</p>
+  <MapRatings ratings={life.ratings} />
+  <p class="mt-3 text-[12.5px] text-[var(--color-caption)]">{life.checked.replaceAll('-', '. ')} 확인. 평점과 운영 시간은 자동으로 바뀌지 않습니다.</p>
+</section>
+<style>
+  .row2 { display: grid; grid-template-columns: 5rem 1fr; align-items: baseline; padding: 3px 0; }
+  .row2 dt { color: var(--color-caption); }
+  .dot { width: 9px; height: 9px; border-radius: 999px; background: var(--color-caption); align-self: center; flex: none; }
+  .sec[data-open='true'] .dot { background: #2F8F5B; }
+  .sec[data-open='true'] .state { color: #23744A; }
+</style>
+<script>
+  import { openStatus } from '../lib/open-now';
+  const draw = () => {
+    for (const el of document.querySelectorAll<HTMLElement>('.sec[data-hours]')) {
+      const s = openStatus(JSON.parse(el.dataset.hours!));
+      el.dataset.open = String(s.open);
+      el.querySelector('.state')!.textContent = s.open ? '열었어요' : '닫혀 있어요';
+      el.querySelector('.when')!.textContent = s.text;
+    }
+    document.dispatchEvent(new CustomEvent('life:status'));
+  };
+  draw();
+  setInterval(draw, 60_000);
+</script>

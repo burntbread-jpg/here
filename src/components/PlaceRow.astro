@@ -8,11 +8,12 @@ import { thumb } from '../lib/photos';
 interface Props { place: Place; index: number }
 const { place: p, index } = Astro.props;
 // 맛·잠·길 장소는 성급·인증·평점·예약·거리를 한 줄로 붙인다(확인된 것만)
-const info = p.food ?? p.stay ?? p.read ?? p.style ?? p.play;
+const info = p.food ?? p.stay ?? p.read ?? p.style ?? p.play ?? p.life;
 const facts = [
   ...(p.read ? [p.read.kindLabel, p.read.closed] : []),
   ...(p.style ? [p.style.kindLabel] : []),
   ...(p.play ? [p.play.kindLabel, p.play.cost.text] : []),
+  ...(p.life ? [p.life.kindLabel] : []),
   ...(p.walk ? [kmText(p.walk.length), `걸어서 ${timeText(walkMinutes(p.walk.length, p.walk.pace))}`, `난이도 ${p.walk.level.text}`] : []),
   ...(p.stay?.stars ? [`${p.stay.stars}성급`] : []),
   ...((p.food ?? p.stay)?.awards ?? []).map((a) => a.label),

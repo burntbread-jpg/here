@@ -47,7 +47,7 @@ export interface Walk {
 }
 
 /** '책' 장소(서점·도서관·북카페)에 붙는 정보. 목적별 판단은 근거를 why 에 적는다. */
-export interface Hours { days: number[]; open: string; close: string }   // days: 0=일 … 6=토, 시각은 'HH:MM'
+export interface Hours { days: number[]; open: string; close: string; label?: string }   // days: 0=일 … 6=토, 시각은 'HH:MM'
 export interface Read {
   checked: string;
   kind: 'library' | 'bookstore' | 'bookcafe'; kindLabel: string;
@@ -92,6 +92,19 @@ export interface Play {
   basis: string;
 }
 
+/** '삶' 장소(시장·생활 편의·공공시설·공방)에 붙는 정보. 구역마다 운영 시간이 다를 수 있고, 살 것마다 갈 구역을 이어 둔다. */
+export interface LifeSection { id: string; name: string; where: string; hours: Hours[]; closed: string; pay: string; phone?: string; tips: string[] }
+export interface Life {
+  checked: string;
+  kind: 'market' | 'service' | 'public' | 'class'; kindLabel: string;
+  sections: LifeSection[];
+  items: { name: string; section: string; note?: string }[];   // section: LifeSection.id
+  ratings: MapRating[];
+  facts: { label: string; value: string; note?: string; place?: string }[];
+  links: { label: string; url: string }[];
+  basis: string;
+}
+
 export interface Place {
   id: string; title: string; body?: string | null;
   primary: CategoryId; secondary: CategoryId[]; tags: string[];
@@ -101,7 +114,7 @@ export interface Place {
   author: string;          // 표시 이름(이메일 아님)
   date: string;            // 다녀온 날 YYYY-MM-DD
   course?: string; order?: number;
-  food?: Food; stay?: Stay; walk?: Walk; read?: Read; style?: Style; play?: Play;
+  food?: Food; stay?: Stay; walk?: Walk; read?: Read; style?: Style; play?: Play; life?: Life;
 }
 export interface Course { id: string; title: string; author: string; date: string }
 export interface Dataset { places: Place[]; courses: Course[]; source: 'supabase' | 'sample' }
@@ -145,5 +158,5 @@ async function fromSupabase(url: string, key: string): Promise<Dataset> {
   return { places, courses, source: 'supabase' };
 }
 
-/** 지도·목록에서 쓰는 가벼운 형태(본문·맛·잠·길·책·멋·흥 정보 제외) */
-export const slim = ({ body: _b, food: _f, stay: _s, walk: _w, read: _r, style: _st, play: _pl, ...rest }: Place) => rest;
+/** 지도·목록에서 쓰는 가벼운 형태(본문·맛·잠·길·책·멋·흥·삶 정보 제외) */
+export const slim = ({ body: _b, food: _f, stay: _s, walk: _w, read: _r, style: _st, play: _pl, life: _li, ...rest }: Place) => rest;

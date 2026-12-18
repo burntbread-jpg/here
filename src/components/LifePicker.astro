@@ -1,0 +1,54 @@
+---
+// '삶' 장소의 무엇을 사러 가나요? 물건을 고르면 갈 구역, 지금 열었는지, 좋은 때를 보여 준다.
+import type { Life } from '../lib/data';
+interface Props { life: Life }
+const { life } = Astro.props;
+const sec = Object.fromEntries(life.sections.map((s) => [s.id, s]));
+---
+<section id="life-pick" class="mt-14">
+  <h2 class="display text-[26px]">무엇을 사러 가나요?</h2>
+  <div class="mt-5 flex flex-wrap gap-2" role="radiogroup" aria-label="살 것">
+    {life.items.map((it, i) => (
+      <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-i={i} class="chip rounded-full border border-[var(--color-ink)] px-3.5 py-1.5 text-[14px]">{it.name}</button>
+    ))}
+  </div>
+  {life.items.map((it, i) => {
+    const s = sec[it.section];
+    return (
+      <div class="pick mt-5 border-t border-[var(--color-ink)] pt-4" data-i={i} data-sec={it.section} hidden={i !== 0}>
+        <p class="text-[13px] text-[var(--color-caption)]">가야 할 곳</p>
+        <p class="mt-0.5 text-[18px] font-semibold">{s.name} · {s.where}</p>
+        <p class="status mt-1 text-[14px]"></p>
+        {it.note && <p class="mt-2 text-[14px] leading-relaxed">{it.note}</p>}
+        <ul class="mt-3 space-y-1.5 text-[13.5px] leading-relaxed text-[var(--color-caption)]">
+          {s.tips.map((t) => <li class="pl-3 -indent-3">· {t}</li>)}
+        </ul>
+      </div>
+    );
+  })}
+</section>
+<style>
+  .chip[aria-checked='true'] { background: var(--color-ink); color: var(--color-paper); }
+  .pick[data-open='true'] .status { color: #23744A; font-weight: 600; }
+</style>
+<script>
+  const root = document.getElementById('life-pick');
+  if (root) {
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('.chip')];
+    const picks = [...root.querySelectorAll<HTMLElement>('.pick')];
+    const sync = () => {
+      for (const p of picks) {
+        const sec = document.querySelector<HTMLElement>(`.sec[data-sec="${p.dataset.sec}"]`);
+        if (!sec) continue;
+        p.dataset.open = sec.dataset.open;
+        p.querySelector('.status')!.textContent = `${sec.dataset.open === 'true' ? '지금 열었어요' : '지금은 닫혀 있어요'} · ${sec.querySelector('.when')!.textContent}`;
+      }
+    };
+    chips.forEach((c) => c.addEventListener('click', () => {
+      chips.forEach((x) => x.setAttribute('aria-checked', String(x === c)));
+      picks.forEach((p) => (p.hidden = p.dataset.i !== c.dataset.i));
+    }));
+    document.addEventListener('life:status', sync);
+    sync();
+  }
+</script>
